@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>micro:bit + IObit v2.0 擴展板 GVS 模組互動接線模擬器</title>
+    <title>GVS創客養成遊戲</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
@@ -375,13 +375,13 @@
 
         /* 成就勳章牆三態視覺：未解鎖(灰階)、已解鎖未滿10星(原色半透明)、滿10星(原色飽滿發光) */
         .medal-card-locked .medal-svg-wrap {
-            filter: grayscale(100%) brightness(0.72);
-            opacity: 0.56;
+            filter: grayscale(100%) brightness(0.78);
+            opacity: 0.78;
         }
 
         .medal-card-partial .medal-svg-wrap {
             filter: none;
-            opacity: 0.45;
+            opacity: 1;
             transition: opacity 0.2s ease, transform 0.2s ease;
         }
 
@@ -393,6 +393,177 @@
 
         .medal-item-btn:hover .medal-svg-wrap {
             transform: translateY(-2px) scale(1.05);
+            filter: none;
+            opacity: 1;
+        }
+
+        /* 首頁徽章牆：大尺寸雙面卡牌，懸停 1.2 秒後翻面 */
+        .home-medal-wall {
+            width: min(1600px, 100%);
+            margin: 0 auto;
+        }
+
+        .medal-wall-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .medal-item-btn {
+            min-height: 340px;
+            perspective: 1200px;
+            overflow: visible;
+        }
+
+        .medal-card-inner {
+            position: relative;
+            width: 100%;
+            min-height: 320px;
+            transform-style: preserve-3d;
+            transition: transform 0.72s cubic-bezier(0.22, 0.8, 0.26, 1);
+        }
+
+        .medal-item-btn.is-flipped .medal-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .medal-card-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .medal-card-front {
+            gap: 12px;
+        }
+
+        .medal-card-front .medal-svg-wrap {
+            width: min(100%, 245px);
+            height: 245px;
+            flex: 0 0 245px;
+            transition: filter 0.25s ease, transform 0.25s ease;
+        }
+
+        .medal-card-back {
+            align-items: flex-start;
+            justify-content: flex-start;
+            text-align: left;
+            gap: 8px;
+            transform: rotateY(180deg);
+            overflow: auto;
+            background: linear-gradient(150deg, rgba(30, 41, 59, 0.98), rgba(15, 23, 42, 0.98));
+        }
+
+        .medal-card-back h4 {
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: #fde68a;
+            line-height: 1.25;
+        }
+
+        .medal-card-back .medal-detail-label {
+            color: #67e8f9;
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 0.04em;
+        }
+
+        .medal-card-back .medal-detail-value {
+            color: #f8fafc;
+            font-size: 0.84rem;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .medal-card-front .medal-status-line {
+            font-size: 1rem;
+            font-weight: 900;
+            line-height: 1.3;
+        }
+
+        .mode-selector-group {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .mode-selector-group #moduleSelectorWrap {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(-5px);
+            transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+        }
+
+        .mode-selector-group:hover #moduleSelectorWrap,
+        .mode-selector-group:focus-within #moduleSelectorWrap,
+        .mode-selector-group #moduleSelectorWrap.force-visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        #simWorkspace.home-hidden {
+            display: none;
+        }
+
+        .star-flight {
+            position: fixed;
+            z-index: 160;
+            width: 28px;
+            height: 28px;
+            color: #fde047;
+            font-size: 28px;
+            line-height: 28px;
+            pointer-events: none;
+            filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.95));
+            animation: starFlyToMedal 0.72s cubic-bezier(0.2, 0.8, 0.25, 1) forwards;
+        }
+
+        @keyframes starFlyToMedal {
+            0% { transform: translate3d(0, 0, 0) scale(1.1) rotate(0deg); opacity: 1; }
+            65% { transform: translate3d(calc((var(--fly-x) - var(--start-x)) * 0.72), calc((var(--fly-y) - var(--start-y)) * 0.72 - 35px), 0) scale(0.9) rotate(240deg); opacity: 1; }
+            100% { transform: translate3d(calc(var(--fly-x) - var(--start-x)), calc(var(--fly-y) - var(--start-y)), 0) scale(0.18) rotate(420deg); opacity: 0; }
+        }
+
+        .reward-medal-target.medal-absorbing {
+            animation: medalAbsorbPulse 0.72s ease-out;
+        }
+
+        .reward-medal-target.medal-absorbing::after {
+            content: '';
+            position: absolute;
+            inset: 8%;
+            border: 3px solid rgba(250, 204, 21, 0.92);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: medalRipple 0.72s ease-out forwards;
+        }
+
+        .reward-medal-target.medal-fully-lit img {
+            opacity: 1 !important;
+            filter: drop-shadow(0 0 20px rgba(250, 204, 21, 0.9)) saturate(1.16) !important;
+        }
+
+        @keyframes medalAbsorbPulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(250, 204, 21, 0)); }
+            45% { transform: scale(1.12); filter: drop-shadow(0 0 24px rgba(250, 204, 21, 0.95)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.55)); }
+        }
+
+        @keyframes medalRipple {
+            0% { opacity: 0.9; transform: scale(0.5); }
+            100% { opacity: 0; transform: scale(1.55); }
         }
 
         @keyframes badgeLevelPop {
@@ -431,7 +602,7 @@
 
 <body class="min-h-screen flex flex-col">
 
-    <!-- 頂部導覽列：擴展板選擇、模式切換、關卡選單、音效與成績單 -->
+    <!-- 頂部導覽列：遊戲標題、模式切換、音效與成績單 -->
     <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-3 shadow-lg z-20">
         <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
             <!-- 左側標題與擴展板下拉選單 -->
@@ -440,35 +611,36 @@
                     class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center shadow-md font-black text-slate-950 text-xl">
                     GVS
                 </div>
-                <div class="flex items-center gap-2 text-lg md:text-xl font-black tracking-tight text-white">
-                    <span>micro:bit +</span>
-                    <select id="boardSelect" onchange="switchBoardType(this.value)"
-                        class="bg-slate-950 border-2 border-amber-400/70 rounded-xl px-3 py-1 text-base md:text-lg font-black text-amber-300 focus:outline-none cursor-pointer shadow">
-                        <option value="iobit">IObit v2.0</option>
-                        <option value="wukong">WuKong 悟空板</option>
-                    </select>
-                    <span>接線模擬器</span>
+                <div class="flex flex-col gap-1 tracking-tight text-white">
+                    <div id="projectTitle" class="text-xl md:text-2xl font-black text-amber-300">GVS創客養成遊戲</div>
+                    <div class="flex items-center gap-2 text-sm md:text-base font-black text-slate-200">
+                        <span>micro:bit +</span>
+                        <select id="boardSelect" onchange="switchBoardType(this.value)"
+                            class="bg-slate-950 border-2 border-amber-400/70 rounded-xl px-2 py-0.5 text-sm md:text-base font-black text-amber-300 focus:outline-none cursor-pointer shadow">
+                            <option value="iobit">IObit v2.0</option>
+                            <option value="wukong">WuKong 悟空板</option>
+                        </select>
+                        <span>GVS 模擬器</span>
+                    </div>
                 </div>
             </div>
 
-            <!-- 中間模式切換：練習接線 vs 練習設定 vs 隨堂測驗 -->
-            <div class="flex items-center bg-slate-800 p-1.5 rounded-xl border border-slate-700 gap-1">
-                <button id="btnPracticeMode" onclick="switchMode('practice')"
+            <!-- 中間模式切換：練習接線與練習設定下方才顯示關卡選擇 -->
+            <div class="mode-selector-group">
+                <div class="flex items-center bg-slate-800 p-1.5 rounded-xl border border-slate-700 gap-1">
+                <button id="btnPracticeMode" onclick="enterMode('practice')"
                     class="px-4 py-2 rounded-lg text-sm md:text-base font-black transition-all bg-sky-500 text-white shadow">
                     🛠️ 練習接線
                 </button>
-                <button id="btnBlockPracticeMode" onclick="switchMode('block_practice')"
+                <button id="btnBlockPracticeMode" onclick="enterMode('block_practice')"
                     class="px-4 py-2 rounded-lg text-sm md:text-base font-black transition-all text-slate-300 hover:text-white">
                     🧩 練習設定
                 </button>
-                <button id="btnQuizMode" onclick="openQuizSetupModal()"
+                <button id="btnQuizMode" onclick="openQuizSetupModal(); showSimulationWorkspace()"
                     class="px-4 py-2 rounded-lg text-sm md:text-base font-black transition-all text-slate-300 hover:text-white">
                     🏆 隨堂測驗
                 </button>
-            </div>
-
-            <!-- 右側深色模組選單、音效與成績單按鈕 -->
-            <div class="flex items-center gap-2.5 flex-wrap">
+                </div>
                 <div id="moduleSelectorWrap"
                     class="flex items-center gap-2 bg-slate-950 border-2 border-slate-700 rounded-xl px-3 py-1.5">
                     <span class="text-sm text-slate-200 font-black">關卡：</span>
@@ -476,7 +648,10 @@
                         class="bg-slate-950 text-sm md:text-base font-black text-amber-300 focus:outline-none cursor-pointer pr-2 py-0.5 rounded">
                     </select>
                 </div>
+            </div>
 
+            <!-- 右側音效與成績單按鈕 -->
+            <div class="flex items-center gap-2.5 flex-wrap">
                 <!-- 音效開關 -->
                 <button id="btnSoundToggle" onclick="toggleSound()"
                     class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-black flex items-center gap-1.5 text-emerald-400 transition">
@@ -524,8 +699,9 @@
         </div>
     </header>
 
-    <!-- 主體版面：白底接線操作區 + 右側互動情境區 -->
-    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+    <!-- 主體版面：點擊練習功能或徽章後才顯示接線與互動情境區 -->
+    <main id="simWorkspace"
+        class="hidden flex-1 max-w-[1600px] w-full mx-auto p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
 
         <!-- 左 & 中區：白底電路接線模擬畫布 (佔 8 欄) -->
         <section
@@ -693,6 +869,46 @@
         </section>
     </main>
 
+    <!-- 首頁徽章牆：初始畫面直接展示，取代原本只在「我的成就」視窗內顯示的版本 -->
+    <section id="homeMedalWall" class="home-medal-wall px-3 pb-6">
+        <div id="achievementMedalWallSection"
+            class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 md:p-6 space-y-4 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+                <div class="text-lg md:text-xl font-black text-white flex items-center gap-2">
+                    <span>🎖️ GVS創客模組徽章牆</span>
+                    <span id="achMedalSummaryCount"
+                        class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black">已解鎖
+                        0 / 15</span>
+                </div>
+                <div class="text-xs md:text-sm font-black text-slate-300">懸停 1.2 秒翻面查看模組資料，點擊卡牌開始練習</div>
+            </div>
+
+            <div class="space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm md:text-base font-black text-cyan-300">📡 信號輸入系</span>
+                    <span id="medalCatCount_input" class="text-xs font-black text-slate-400">已解鎖 0 / 6</span>
+                </div>
+                <div id="medalGrid_input" class="medal-wall-grid"></div>
+            </div>
+
+            <div class="space-y-3 pt-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm md:text-base font-black text-amber-300">💡 信號輸出系</span>
+                    <span id="medalCatCount_output" class="text-xs font-black text-slate-400">已解鎖 0 / 7</span>
+                </div>
+                <div id="medalGrid_output" class="medal-wall-grid"></div>
+            </div>
+
+            <div class="space-y-3 pt-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-sm md:text-base font-black text-rose-300">⚙️ 物理運動系</span>
+                    <span id="medalCatCount_motion" class="text-xs font-black text-slate-400">已解鎖 0 / 2</span>
+                </div>
+                <div id="medalGrid_motion" class="medal-wall-grid"></div>
+            </div>
+        </div>
+    </section>
+
     <!-- 彈窗 1：隨堂測驗設定 (輸入老師公布的 4 位數種子碼，共 4 題) -->
     <div id="quizSetupModal"
         class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -835,55 +1051,7 @@
                 </div>
             </div>
 
-            <!-- 練習模式專屬 2：三分類互動勳章牆（15 枚官方模組勳章：信號輸入 6 / 信號輸出 7 / 物理運動 2） -->
-            <div id="achievementMedalWallSection"
-                class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 space-y-3.5">
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-                    <div class="text-sm md:text-base font-black text-white flex items-center gap-2">
-                        <span>🎖️ 創客模組勳章牆</span>
-                        <span id="achMedalSummaryCount"
-                            class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-black">已解鎖
-                            0 / 15</span>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-3 text-[11px] md:text-xs font-black text-slate-300">
-                        <span class="flex items-center gap-1"><i
-                                class="w-2.5 h-2.5 rounded-full bg-slate-500 inline-block"></i> 灰階＝未解鎖</span>
-                        <span class="flex items-center gap-1 text-sky-300"><i
-                                class="w-2.5 h-2.5 rounded-full bg-sky-400/50 inline-block"></i> 原色半透明＝未滿星</span>
-                        <span class="flex items-center gap-1 text-amber-300"><i
-                                class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></i> 原色金光＝滿星制霸</span>
-                    </div>
-                </div>
-
-                <!-- 分類 1：信號輸入 (6 枚) -->
-                <div class="space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs md:text-sm font-black text-cyan-300">📡 信號輸入系（感測器家族）</span>
-                        <span id="medalCatCount_input" class="text-xs font-black text-slate-400">已解鎖 0 / 6</span>
-                    </div>
-                    <div id="medalGrid_input" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5"></div>
-                </div>
-
-                <!-- 分類 2：信號輸出 (7 枚) -->
-                <div class="space-y-2 pt-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs md:text-sm font-black text-amber-300">💡 信號輸出系（聲光顯示與繼電控制家族）</span>
-                        <span id="medalCatCount_output" class="text-xs font-black text-slate-400">已解鎖 0 / 7</span>
-                    </div>
-                    <div id="medalGrid_output"
-                        class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-2"></div>
-                </div>
-
-                <!-- 分類 3：物理運動 (2 枚) -->
-                <div class="space-y-2 pt-1">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs md:text-sm font-black text-rose-300">⚙️ 物理運動系（馬達驅動家族）</span>
-                        <span id="medalCatCount_motion" class="text-xs font-black text-slate-400">已解鎖 0 / 2</span>
-                    </div>
-                    <div id="medalGrid_motion" class="grid grid-cols-2 sm:grid-cols-6 gap-2.5"></div>
-                </div>
-                <p class="text-[11px] text-slate-400 font-bold text-right">💡 小撇步：直接點擊任一枚勳章，即可立刻傳送到該模組關卡賺取剩餘星星！（單顆 LED 含數位與類比共 20★）</p>
-            </div>
+            <!-- 徽章牆已移至首頁，保留成就視窗的等級看板與成績內容 -->
 
             <!-- 學生資料輸入列 (支援自由輸入姓名供非大同國小使用者使用；大同國小學生登入後自動帶入學生名單資料) -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1034,15 +1202,10 @@
                 <!-- 由 JS 動態產生 5 顆 SVG 星星並逐顆點亮 -->
             </div>
 
-            <!-- 總分與得分亮點明細 -->
-            <div class="space-y-1.5">
-                <div class="text-sm md:text-base font-black text-amber-300">五星來源</div>
-                <div id="starRewardScoreText" class="hidden"></div>
-                <div id="starRewardBreakdown"
-                    class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-black">
-                </div>
-                <p id="starRewardAdvice" class="hidden"></p>
-            </div>
+            <!-- 得分明細改由星星懸停提示呈現，畫面保留主標題、副標題、星星與成就看板 -->
+            <div id="starRewardScoreText" class="hidden"></div>
+            <div id="starRewardBreakdown" class="hidden"></div>
+            <p id="starRewardAdvice" class="hidden"></p>
 
             <!-- 距離下次升級還差幾顆星 & 試算表「已超越 XXX 人」面板 -->
             <div class="rounded-2xl bg-slate-950/85 border border-indigo-400/40 px-4 py-3 space-y-2 text-left">
@@ -2529,6 +2692,7 @@
                 }
             });
             selectModule(0);
+            renderAchievementModalSections();
             initSchoolGasAuth();
             requestAnimationFrame(masterLoop);
         }
@@ -5512,6 +5676,8 @@
                 state.starRewardTimers.forEach(id => clearTimeout(id));
             }
             state.starRewardTimers = [];
+            document.querySelectorAll('.star-flight').forEach(el => el.remove());
+            document.querySelectorAll('.reward-medal-target').forEach(el => el.classList.remove('medal-absorbing', 'medal-fully-lit'));
         }
 
         function hideStarRewardOverlay() {
@@ -5523,6 +5689,35 @@
             if (celebration) celebration.classList.add('hidden');
             const confetti = document.getElementById('levelUpConfetti');
             if (confetti) confetti.innerHTML = '';
+        }
+
+        function flyStarIntoMedal(starIndex, medalTarget, shouldFullyLight = false) {
+            const slot = document.getElementById(`starSlot_${starIndex}`);
+            if (!slot || !medalTarget) return;
+            const start = slot.getBoundingClientRect();
+            const end = medalTarget.getBoundingClientRect();
+            const flight = document.createElement('span');
+            flight.className = 'star-flight';
+            flight.textContent = '★';
+            const startX = start.left + start.width / 2 - 14;
+            const startY = start.top + start.height / 2 - 14;
+            const endX = end.left + end.width / 2 - 14;
+            const endY = end.top + end.height / 2 - 14;
+            flight.style.left = `${startX}px`;
+            flight.style.top = `${startY}px`;
+            flight.style.setProperty('--start-x', `${startX}px`);
+            flight.style.setProperty('--start-y', `${startY}px`);
+            flight.style.setProperty('--fly-x', `${endX}px`);
+            flight.style.setProperty('--fly-y', `${endY}px`);
+            document.body.appendChild(flight);
+            const cleanup = setTimeout(() => {
+                flight.remove();
+                medalTarget.classList.remove('medal-absorbing');
+                medalTarget.dataset.starsAbsorbed = String(Number(medalTarget.dataset.starsAbsorbed || 0) + 1);
+                if (shouldFullyLight) medalTarget.classList.add('medal-fully-lit');
+                sound.playPopLift();
+            }, 740);
+            state.starRewardTimers.push(cleanup);
         }
 
         function positionRewardHoverTip(clientX, clientY) {
@@ -5693,8 +5888,8 @@
                     const styleStr = st.visualState === 'mastered'
                         ? 'opacity: 1; filter: drop-shadow(0 0 14px rgba(250,204,21,0.72));'
                         : (st.visualState === 'partial'
-                            ? 'opacity: 0.48;'
-                            : 'opacity: 0.52; filter: grayscale(100%) brightness(0.75);');
+                            ? 'opacity: 1;'
+                            : 'opacity: 0.78; filter: grayscale(100%) brightness(0.78);');
                     const plusBadge = idx > 0
                         ? `<span class="text-lg font-black text-amber-300/80 select-none">＋</span>`
                         : '';
@@ -5703,7 +5898,7 @@
                         : (st.category === 'motion' ? '物理運動' : '信號輸出');
                     const remaining = Math.max(0, st.maxStars - st.sumStars);
                     const tooltip = `[${categoryName}-${st.medalName}] 目前 ${st.sumStars}/${st.maxStars}★（接${st.wStar}＋設${st.bStar}，${remaining > 0 ? `還差${remaining}★滿星制霸` : '已達滿星制霸'}）`;
-                    return `${plusBadge}<div class="reward-medal-target flex items-center justify-center transition-all" data-reward-tooltip="${tooltip.replace(/&/g, '&amp;').replace(/\"/g, '&quot;')}" style="${styleStr};width:${medalSize}px;height:${medalSize}px;max-width:42vw;max-height:38vh">${buildPhysicalMedalImgHtml(st.id, 'w-full h-full')}</div>`;
+                    return `${plusBadge}<div class="reward-medal-target flex items-center justify-center transition-all" data-medal-id="${st.id}" data-reward-tooltip="${tooltip.replace(/&/g, '&amp;').replace(/\"/g, '&quot;')}" style="${styleStr};width:${medalSize}px;height:${medalSize}px;max-width:42vw;max-height:38vh">${buildPhysicalMedalImgHtml(st.id, 'w-full h-full')}</div>`;
                 }).join('');
             }
             if (medalCaption) {
@@ -5748,7 +5943,7 @@
 
             // 先渲染 5 顆未點亮的灰星
             rowEl.innerHTML = Array.from({ length: 5 }, (_, i) =>
-                `<div id="starSlot_${i}" class="star-slot">${buildFacetedStarSvg(false, i)}</div>`
+                `<div id="starSlot_${i}" class="star-slot" data-reward-tooltip="可重複挑戰本關，系統只保留最高分紀錄" aria-label="可重複挑戰，最高星數會被保留">${buildFacetedStarSvg(false, i)}</div>`
             ).join('');
 
             overlay.classList.remove('hidden');
@@ -5761,6 +5956,14 @@
                     slot.innerHTML = buildFacetedStarSvg(true, i);
                     slot.classList.add('is-lit');
                     sound.playStarChime(i);
+                    const medalTarget = document.querySelector('#starRewardMedalSvgWrap .reward-medal-target');
+                    if (medalTarget) {
+                        medalTarget.classList.add('medal-absorbing');
+                        const targetStatuses = medalStatuses.filter(s => s.id === medalTarget.dataset.medalId);
+                        const fullyLit = targetStatuses.length > 0 && targetStatuses[0].sumStars >= targetStatuses[0].maxStars;
+                        const flyTimer = setTimeout(() => flyStarIntoMedal(i, medalTarget, fullyLit), 140);
+                        state.starRewardTimers.push(flyTimer);
+                    }
                 }, 260 + i * 340);
                 state.starRewardTimers.push(tId);
             }
@@ -10902,6 +11105,26 @@
             updateAchievementButtonUI();
         }
 
+        function showSimulationWorkspace() {
+            const workspace = document.getElementById('simWorkspace');
+            const homeWall = document.getElementById('homeMedalWall');
+            if (workspace) workspace.classList.remove('hidden');
+            if (homeWall) homeWall.classList.add('hidden');
+        }
+
+        function showHomeDashboard() {
+            const workspace = document.getElementById('simWorkspace');
+            const homeWall = document.getElementById('homeMedalWall');
+            if (workspace) workspace.classList.add('hidden');
+            if (homeWall) homeWall.classList.remove('hidden');
+            renderAchievementModalSections();
+        }
+
+        function enterMode(targetMode) {
+            showSimulationWorkspace();
+            switchMode(targetMode);
+        }
+
         function loadQuizStage(stageIdx) {
             state.quiz.currentStage = stageIdx;
             const modIdx = state.quiz.selectedModuleIndices[stageIdx];
@@ -11097,8 +11320,44 @@
             if (modIdx < 0) return;
             closeReportCardModal();
             state.currentModuleIndex = modIdx;
+            showSimulationWorkspace();
             switchMode(targetMode);
             selectModule(modIdx, null, targetMode === 'block_practice');
+        }
+
+        function getMedalLearningDetails(medal) {
+            const modules = (medal.moduleIds || [])
+                .map(id => MODULES_DB.find(x => x.id === id))
+                .filter(Boolean);
+            const stripModuleNumber = name => String(name || '').replace(/^\s*\d+\.\s*/, '').replace(/^\[組合題\]\s*/, '');
+            const names = modules.map(m => stripModuleNumber(m.name));
+            const pinCount = modules.reduce((sum, m) => sum + ((m.pins || []).filter(p => !p.isUnusedPin).length || 1), 0);
+            const difficulty = Math.max(1, Math.min(5, Math.ceil(pinCount / 2)));
+            const property = medal.category === 'input' ? '信號輸入・感測元件' : (medal.category === 'motion' ? '物理運動・致動元件' : '信號輸出・控制元件');
+            return {
+                name: names.join(' ＋ ') || medal.shortMod,
+                property,
+                purpose: modules.map(m => m.purpose || '').join(' '),
+                scene: modules.map(m => m.scenarioName || '').join('／'),
+                difficulty
+            };
+        }
+
+        function bindMedalCardInteractions() {
+            document.querySelectorAll('.medal-item-btn[data-medal-id]').forEach(card => {
+                if (card.dataset.hoverBound === '1') return;
+                let timer = null;
+                card.addEventListener('pointerenter', () => {
+                    card.classList.add('is-hovering');
+                    timer = setTimeout(() => card.classList.add('is-flipped'), 1200);
+                });
+                card.addEventListener('pointerleave', () => {
+                    if (timer) clearTimeout(timer);
+                    timer = null;
+                    card.classList.remove('is-hovering', 'is-flipped');
+                });
+                card.dataset.hoverBound = '1';
+            });
         }
 
         function renderAchievementModalSections() {
@@ -11181,18 +11440,28 @@
                         ? `<span class="text-[10px] font-black text-sky-300">★${st.sumStars}/${st.maxStars} (接${st.wStar}・設${st.bStar})</span>`
                         : `<span class="text-[10px] font-bold text-slate-500">🔒 未解鎖</span>`);
 
-                const modTitles = medal.moduleIds
-                    .map(id => (MODULES_DB.find(x => x.id === id) || {}).name || id)
-                    .join(' ＋ ');
-
+                const details = getMedalLearningDetails(medal);
+                const statusText = st.sumStars > 0 ? '已解鎖' : '未解鎖';
+                const statusClass = st.sumStars > 0 ? 'text-emerald-300' : 'text-slate-400';
+                const screws = '🪛'.repeat(details.difficulty) + '▫️'.repeat(5 - details.difficulty);
                 const cardHtml = `
-                    <button type="button" onclick="jumpToModuleFromMedal('${medal.id}')"
-                        title="點擊前往「${modTitles}」（接線 ${st.wStar}/${st.maxModeStars}★ ＋ 設定 ${st.bStar}/${st.maxModeStars}★）"
-                        class="medal-item-btn rounded-xl border p-2 flex flex-col items-center text-center gap-1 hover:border-amber-300/80 transition cursor-pointer ${stateCls}">
-                        <div class="medal-svg-wrap w-16 h-16 md:w-20 md:h-20 flex items-center justify-center">${buildPhysicalMedalImgHtml(medal.id, 'w-full h-full')}</div>
-                        <div class="text-[11px] font-black ${st.sumStars > 0 ? 'text-white' : 'text-slate-500'} leading-tight truncate w-full">${st.medalName}</div>
-                        <div class="text-[10px] font-bold text-slate-400 leading-tight truncate w-full">${st.shortMod}</div>
-                        ${starTagHtml}
+                    <button type="button" data-medal-id="${medal.id}" onclick="jumpToModuleFromMedal('${medal.id}')"
+                        title="點擊開始${st.wStar < 5 ? '練習接線' : '練習設定'}"
+                        class="medal-item-btn rounded-2xl border p-2 text-center hover:border-amber-300/90 transition cursor-pointer ${stateCls}">
+                        <div class="medal-card-inner">
+                            <div class="medal-card-face medal-card-front">
+                                <div class="medal-svg-wrap flex items-center justify-center">${buildPhysicalMedalImgHtml(medal.id, 'w-full h-full')}</div>
+                                <div class="medal-status-line ${statusClass}">${st.sumStars} / ${st.maxStars} ★</div>
+                                <div class="medal-status-line ${statusClass}">${statusText}</div>
+                            </div>
+                            <div class="medal-card-face medal-card-back">
+                                <h4>${details.name}</h4>
+                                <div><div class="medal-detail-label">模組屬性</div><div class="medal-detail-value">${details.property}</div></div>
+                                <div><div class="medal-detail-label">功能簡介</div><div class="medal-detail-value">${details.purpose}</div></div>
+                                <div><div class="medal-detail-label">應用場景</div><div class="medal-detail-value">${details.scene}</div></div>
+                                <div><div class="medal-detail-label">使用難易度</div><div class="medal-detail-value text-amber-300 tracking-wider">${screws}</div></div>
+                            </div>
+                        </div>
                     </button>
                 `;
                 if (buckets[medal.category]) {
@@ -11213,6 +11482,7 @@
                 if (cntEl) cntEl.textContent = `已解鎖 ${unlockedCat} / ${list.length}`;
                 if (gridEl) gridEl.innerHTML = list.map(x => x.html).join('');
             });
+            bindMedalCardInteractions();
         }
 
         function getActiveGasUrls() {
