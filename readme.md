@@ -1,4 +1,4 @@
-# GVS創客養成遊戲
+# Maker Maker 創客養成遊戲
 
 > micro:bit + IObit v2.0 / WuKong 悟空板的 GVS 模組互動接線與創客養成遊戲
 
@@ -112,7 +112,7 @@
 
 Google 協作平台本身不能像 GitHub Pages 一樣直接託管並執行任意 HTML、CSS、JavaScript 檔案，也不會把專案資料夾當成可用相對路徑的靜態網站。這個專案的 15 張徽章已內嵌在單一 HTML，因此最穩定的做法是將已發布的網頁嵌入協作平台。
 
-1. 先使用 GitHub Pages 開啟 [GVS創客養成遊戲](https://chou-bigtree.github.io/gvs-simulator/micro_bit_gvs_simulator.html)。
+1. 先使用 GitHub Pages 開啟 [Maker Maker 創客養成遊戲](https://chou-bigtree.github.io/gvs-simulator/micro_bit_gvs_simulator.html)。
 2. 在 Google 協作平台編輯頁面選擇「插入」與「嵌入」，貼上上面的網頁網址。
 3. 選擇「整個頁面」後調整嵌入區塊高度，再發布協作平台。
 
@@ -132,6 +132,11 @@ Google 協作平台本身不能像 GitHub Pages 一樣直接託管並執行任�
 ---
 
 ## 📝 持續累加更新日誌 (Changelog)
+
+### v2.6.3 - 名稱更新、難度微調與下拉選單懸停修正
+- 遊戲名稱更新為「Maker Maker 創客養成遊戲」。
+- 依最新教學判斷調整五個模組難度，驅動大師為 5 級，RGB LED 與紅綠燈為 3 級，單顆 LED 與土壤濕度感測器為 2 級。
+- 在下拉選單與模式按鈕之間加入透明滑鼠通道，讓游標通過間隙時不會關閉清單。
 
 ### v2.6.2 - 導覽、問答與模組難度更新
 - 點擊遊戲標題或過關畫面的「繼續挑戰」會回到徽章牆。
