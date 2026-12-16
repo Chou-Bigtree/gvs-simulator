@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GVS創客養成遊戲</title>
+    <title>Maker Maker 創客養成遊戲</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
         rel="stylesheet">
@@ -496,6 +496,17 @@
             position: relative;
         }
 
+        /* 保留按鈕與清單間的透明滑鼠通道，避免移動游標時選單提早收起。 */
+        .mode-dropdown::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            height: 10px;
+            z-index: 79;
+        }
+
         .mode-options {
             position: absolute;
             top: calc(100% + 8px);
@@ -644,7 +655,7 @@
                     GVS
                 </div>
                 <div class="flex flex-col gap-1 tracking-tight text-white">
-                    <div id="projectTitle" role="button" tabindex="0" onclick="showHomeDashboard()" onkeydown="if(event.key==='Enter'||event.key===' ')showHomeDashboard()" class="text-xl md:text-2xl font-black text-amber-300 cursor-pointer select-none">GVS創客養成遊戲</div>
+                    <div id="projectTitle" role="button" tabindex="0" onclick="showHomeDashboard()" onkeydown="if(event.key==='Enter'||event.key===' ')showHomeDashboard()" class="text-xl md:text-2xl font-black text-amber-300 cursor-pointer select-none">Maker Maker 創客養成遊戲</div>
                     <div class="flex items-center gap-2 text-sm md:text-base font-black text-slate-200">
                         <span>micro:bit +</span>
                         <select id="boardSelect" onchange="switchBoardType(this.value)"
@@ -1853,18 +1864,18 @@
                 isCombo: false,
                 name: '14. L9110S 直流馬達驅動模組',
                 scenarioName: '直流馬達轉速方向與堵轉溫控實驗台',
-                purpose: '⚠️ L9110S 模組必須連接 5V 電源才能驅動直流馬達（不可接 3V；IObit 請先將電源線改插右下角開關旁的 5V USB 接口，再按下藍色 Power Switch）！馬達以兩條電線接在 Motor A，並用兩個「類比信號寫入」積木控制 A-IA 與 A-IB 電位差調整轉速與正反轉；電位差 > 0 但 < 400 時馬達不轉且持續升溫，電位差 ≥ 400 正常運轉才會散熱降回 40°C 工作溫度（電位差為 0 時溫度不增減）。',
+                purpose: '⚠️ L9110S 模組必須連接 5V 電源才能驅動直流馬達。馬達以兩條電線接在 Motor A，並用兩個「類比信號寫入」積木控制 A-A 與 A-B 電位差調整轉速與正反轉。小心！兩個腳位間的電位差距太小會造成「馬達雖然轉不動但持續發熱」的危險！',
                 blockBuilder: (p, boardType, sc = state.scenario) => [
                     { color: MAKECODE_PIN_COLOR, html: `類比信號寫入 引腳 <span class="makecode-dropdown">P${p.AIA} ▼</span> 數字 <span class="makecode-pill">${sc.motorValA}</span>` },
                     { color: MAKECODE_PIN_COLOR, html: `類比信號寫入 引腳 <span class="makecode-dropdown">P${p.AIB} ▼</span> 數字 <span class="makecode-pill">${sc.motorValB}</span>` }
                 ],
                 pins: [
-                    { id: 'BIA', label: 'B-IA', type: 'S_UNUSED_B', isUnusedPin: true, wireColor: '#94a3b8', targetPin: 'NONE', desc: 'Motor B 控制腳（目前馬達接在 Motor A，無須連接）' },
-                    { id: 'BIB', label: 'B-IB', type: 'S_UNUSED_B', isUnusedPin: true, wireColor: '#94a3b8', targetPin: 'NONE', desc: 'Motor B 控制腳（目前馬達接在 Motor A，無須連接）' },
+                    { id: 'BIA', label: 'B-A', type: 'S_UNUSED_B', isUnusedPin: true, wireColor: '#94a3b8', targetPin: 'NONE', desc: 'Motor B 控制腳（目前馬達接在 Motor A，無須連接）' },
+                    { id: 'BIB', label: 'B-B', type: 'S_UNUSED_B', isUnusedPin: true, wireColor: '#94a3b8', targetPin: 'NONE', desc: 'Motor B 控制腳（目前馬達接在 Motor A，無須連接）' },
                     { id: 'GND', label: 'GND', type: 'G', wireColor: '#1e293b', targetPin: 'ANY', desc: '接地線 (黑)：接黑色 GND 排針' },
                     { id: 'VCC', label: 'VCC(5V)', type: 'V5', wireColor: '#ef4444', targetPin: '5V', desc: '5V 電源線 (紅)：L9110S 模組必須連接 5V 紅色排針才能驅動 (不可接 3V)' },
-                    { id: 'AIA', label: 'A-IA', type: 'S', wireColor: '#eab308', targetPin: 0, desc: 'Motor A 訊號線 A-IA (黃)：依積木接黃色排針' },
-                    { id: 'AIB', label: 'A-IB', type: 'S', wireColor: '#3b82f6', targetPin: 1, desc: 'Motor A 訊號線 A-IB (藍)：依積木接黃色排針' }
+                    { id: 'AIA', label: 'A-A', type: 'S', wireColor: '#eab308', targetPin: 0, desc: 'Motor A 訊號線 A-A (黃)：依積木接黃色排針' },
+                    { id: 'AIB', label: 'A-B', type: 'S', wireColor: '#3b82f6', targetPin: 1, desc: 'Motor A 訊號線 A-B (藍)：依積木接黃色排針' }
                 ]
             },
             {
@@ -2135,18 +2146,18 @@
         // 難度依接線數量、擴展積木、特殊腳位與供電條件分為 1～5 級。
         const MEDAL_DIFFICULTY = {
             button_module: 1,
-            single_led: 1,
+            single_led: 2,
             pir_sensor: 2,
             line_tracker: 2,
-            traffic_light: 2,
+            traffic_light: 3,
             ultrasonic: 3,
             dht11_module: 3,
-            soil_moisture: 3,
+            soil_moisture: 2,
             servo_sg90: 3,
             relay_module: 3,
-            rgb_led: 4,
+            rgb_led: 3,
             lcd1602_i2c: 4,
-            l9110s_motor: 4,
+            l9110s_motor: 5,
             max7219_matrix: 5,
             ws2812_ring: 5
         };
@@ -2427,7 +2438,7 @@
             },
             l9110s_motor: {
                 tasks: [
-                    { key: 'spin_both', label: '分別調高 A-IA 與 A-IB（電位差 ≥ 400），體驗馬達正轉與反轉' },
+                    { key: 'spin_both', label: '分別調高 A-A 與 A-B（電位差 ≥ 400），體驗馬達正轉與反轉' },
                     { key: 'switch_addon', label: '切換體驗不同馬達配件（TT減速齒輪箱輪子或 N20 線軸玩具蜘蛛）' }
                 ],
                 quiz: {
@@ -2580,8 +2591,8 @@
                     [0, 0, 1, 1, 1, 1, 0, 0]
                 ],
                 // L9110S 直流馬達驅動模組狀態
-                motorValA: 0,               // A-IA 類比寫入電位 (0 ~ 1023)
-                motorValB: 0,               // A-IB 類比寫入電位 (0 ~ 1023)
+                motorValA: 0,               // A-A 類比寫入電位 (0 ~ 1023)
+                motorValB: 0,               // A-B 類比寫入電位 (0 ~ 1023)
                 motorTemp: 35,              // 驅動器與馬達溫度 (°C，預設室溫 35°C)
                 motorAttachment: 'fan',     // 'fan' (小扇葉) | 'tt_wheel' (TT減速齒輪箱+輪子) | 'n20_spider' (N20金屬減速齒輪箱+線軸吊掛玩具蜘蛛)
                 motorPhase: 0,              // 累計旋轉相位角 (rad)
@@ -3022,16 +3033,16 @@
                 bq.expectedVal = '1023';
                 state.scenario.motorValA = 1023;
                 state.scenario.motorValB = 0;
-                bq.expectedTaskHint = 'L9110S 模組必須連接 5V 才能驅動馬達，且需要調整轉速快慢，不能只用 0 和 1！現在想控制 A-IA 腳位讓 Motor A 全速正轉，該寫入哪種信號與最大數值呢？';
+                bq.expectedTaskHint = 'L9110S 模組必須連接 5V 才能驅動馬達，且需要調整轉速快慢，不能只用 0 和 1！現在想控制 A-A 腳位讓 Motor A 全速正轉，該寫入哪種信號與最大數值呢？';
                 bq.chatHints = state.boardType === 'iobit'
                     ? [
                         '直流馬達如果想要自由控制「轉速快慢」，需要輸出 0 ~ 1023 連續強弱變化的「類比」信號！',
-                        '順著模組上的「A-IA」黃色線找到擴展板引腳，想讓馬達全速運轉（避免電位差過小發熱），最大值該選多少呢？',
+                        '順著模組上的「A-A」黃色線找到擴展板引腳，想讓馬達全速運轉（避免電位差過小發熱），最大值該選多少呢？',
                         '別忘了 L9110S 模組必須連接 5V 才能驅動！在 IObit 上請先將電源線改插右下角 5V USB，再按下藍色開關通電喔！'
                     ]
                     : [
                         '直流馬達如果想要自由控制「轉速快慢」，需要輸出 0 ~ 1023 連續強弱變化的「類比」信號！',
-                        '順著模組上的「A-IA」黃色線找到擴展板引腳（注意紅線已接在中央 5V 排針驅動馬達），全速運轉的最大值該選多少呢？'
+                        '順著模組上的「A-A」黃色線找到擴展板引腳（注意紅線已接在中央 5V 排針驅動馬達），全速運轉的最大值該選多少呢？'
                     ];
             } else if (mod.id === 'soil_moisture') {
                 bq.expectedType = 'analog_read';
@@ -3444,7 +3455,7 @@
                     };
                 });
             } else if (mod.id === 'l9110s_motor') {
-                // L9110S 底部 6 支排針 (B-IA, B-IB, GND, VCC, A-IA, A-IB) 舒展排列於卡片底部
+                // L9110S 底部 6 支排針 (B-A, B-B, GND, VCC, A-A, A-B) 舒展排列於卡片底部
                 const modPinSpacing = 44;
                 const modPinStartX = modX - ((numPins - 1) * modPinSpacing) / 2;
                 const modPinY = modY + 98;
@@ -4092,7 +4103,7 @@
                     <div class="space-y-2.5 text-sm font-black">
                         <div>
                             <div class="flex justify-between items-center text-slate-200 mb-1">
-                                <span class="text-amber-300">A-IA 電位 (${getPin('AIA')})：</span>
+                                <span class="text-amber-300">A-A 電位 (${getPin('AIA')})：</span>
                                 <span id="lblMotorValA" class="font-mono text-amber-200">${vA} / 1023</span>
                             </div>
                             <input id="rngMotorA" type="range" min="0" max="1023" value="${vA}"
@@ -4101,7 +4112,7 @@
                         </div>
                         <div>
                             <div class="flex justify-between items-center text-slate-200 mb-1">
-                                <span class="text-sky-300">A-IB 電位 (${getPin('AIB')})：</span>
+                                <span class="text-sky-300">A-B 電位 (${getPin('AIB')})：</span>
                                 <span id="lblMotorValB" class="font-mono text-sky-200">${vB} / 1023</span>
                             </div>
                             <input id="rngMotorB" type="range" min="0" max="1023" value="${vB}"
@@ -6413,7 +6424,7 @@
                     } else if (hasWireOnThisModPin && (reqPin.id === 'BIA' || reqPin.id === 'BIB')) {
                         pushErr(
                             'special_pin',
-                            `<li>• 直流馬達的兩條電線目前連接在 <strong class="text-emerald-300">Motor A</strong> 端子台！<strong class="text-amber-300">${reqPin.label}</strong> 是控制另一路 Motor B 用的，請改接到控制 Motor A 的 <strong class="text-emerald-300">A-IA</strong> 與 <strong class="text-emerald-300">A-IB</strong> 腳位！</li>`,
+                            `<li>• 直流馬達的兩條電線目前連接在 <strong class="text-emerald-300">Motor A</strong> 端子台！<strong class="text-amber-300">${reqPin.label}</strong> 是控制另一路 Motor B 用的，請改接到控制 Motor A 的 <strong class="text-emerald-300">A-A</strong> 與 <strong class="text-emerald-300">A-B</strong> 腳位！</li>`,
                             `<li>• <strong class="text-amber-300">${reqPin.label}</strong> 對應的是 Motor B，請觀察直流馬達是接在模組頂部的哪一個端子台喔！</li>`
                         );
                     }
@@ -11410,7 +11421,7 @@
                 .filter(Boolean);
             const stripModuleNumber = name => String(name || '').replace(/^\s*\d+\.\s*/, '').replace(/^\[組合題\]\s*/, '');
             const names = modules.map(m => stripModuleNumber(m.name));
-            const difficulty = modules.length ? Math.max(1, Math.min(5, Math.max(...modules.map(m => MEDAL_DIFFICULTY[m.id] || 3)))) : 3;
+            const difficulty = MEDAL_DIFFICULTY[medal.id] || (modules.length ? Math.max(1, Math.min(5, Math.max(...modules.map(m => MEDAL_DIFFICULTY[m.id] || 3)))) : 3);
             const property = medal.category === 'input' ? '信號輸入・感測元件' : (medal.category === 'motion' ? '物理運動・致動元件' : '信號輸出・控制元件');
             return {
                 name: names.join(' ＋ ') || medal.shortMod,
@@ -12669,4 +12680,5 @@
 </body>
 
 </html>
+
 
