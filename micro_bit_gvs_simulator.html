@@ -510,7 +510,7 @@
         .mode-options {
             position: absolute;
             top: calc(100% + 8px);
-            left: 50%;
+            left: 0;
             z-index: 80;
             width: min(22rem, 82vw);
             max-height: min(70vh, 32rem);
@@ -523,7 +523,7 @@
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            transform: translate(-50%, -6px);
+            transform: translateY(-6px);
             transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
         }
 
@@ -532,7 +532,7 @@
             opacity: 1;
             visibility: visible;
             pointer-events: auto;
-            transform: translate(-50%, 0);
+            transform: translateY(0);
         }
 
         .mode-option-btn {
@@ -646,7 +646,7 @@
 <body class="min-h-screen flex flex-col">
 
     <!-- 頂部導覽列：遊戲標題、模式切換、音效與成績單 -->
-    <header class="bg-slate-900/95 border-b border-slate-800 px-4 py-3 shadow-lg z-20">
+    <header class="relative bg-slate-900/95 border-b border-slate-800 px-4 py-3 shadow-lg z-40">
         <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
             <!-- 左側標題與擴展板下拉選單 -->
             <div class="flex items-center gap-2.5 flex-wrap">
@@ -684,6 +684,13 @@
                             🧩 練習設定 ▾
                         </button>
                         <div id="blockPracticeModeOptions" class="mode-options" role="menu" aria-label="練習設定模組"></div>
+                    </div>
+                    <div class="mode-dropdown">
+                        <button id="btnAppPracticeMode" onclick="enterMode('app_practice')"
+                            class="px-3.5 py-2 rounded-lg text-sm md:text-base font-black transition-all text-slate-300 hover:text-white">
+                            🚀 練習應用 ▾
+                        </button>
+                        <div id="appPracticeModeOptions" class="mode-options" role="menu" aria-label="練習應用題目"></div>
                     </div>
                     <button id="btnQuizMode" onclick="openQuizSetupModal(); showSimulationWorkspace()"
                         class="px-3.5 py-2 rounded-lg text-sm md:text-base font-black transition-all text-slate-300 hover:text-white">
@@ -767,6 +774,42 @@
 
                 <canvas id="simCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
 
+                <!-- 練習應用 / 測驗應用題專用：對齊畫布兩個模組槽名稱處的下拉選單 -->
+                <div id="appSlotSelectorsLayer" class="hidden absolute inset-0 pointer-events-none z-20">
+                    <select id="appSlotSelect0" onchange="onAppSlotModuleChange(0, this.value)"
+                        style="position:absolute; left:0; top:0; width:160px; transform:translate(-50%,-50%);"
+                        class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-900/95 text-amber-300 border-2 border-amber-400/80 text-xs md:text-sm font-black shadow-lg focus:outline-none focus:border-sky-400 cursor-pointer">
+                    </select>
+                    <select id="appSlotSelect1" onchange="onAppSlotModuleChange(1, this.value)"
+                        style="position:absolute; left:0; top:0; width:160px; transform:translate(-50%,-50%);"
+                        class="pointer-events-auto px-2.5 py-1.5 rounded-xl bg-slate-900/95 text-amber-300 border-2 border-amber-400/80 text-xs md:text-sm font-black shadow-lg focus:outline-none focus:border-sky-400 cursor-pointer">
+                    </select>
+                </div>
+
+                <!-- 隨堂測驗第 4 關專用：5 題快問快答作答面板 (滿分 40 分，每題 8 分) -->
+                <div id="quizQuickQaPanel"
+                    class="hidden absolute inset-0 z-40 bg-slate-950/92 backdrop-blur-md p-5 md:p-8 flex flex-col items-center justify-center overflow-y-auto">
+                    <div class="max-w-2xl w-full bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-5 md:p-7 shadow-2xl space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                            <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs md:text-sm font-black">
+                                🧠 隨堂測驗・第 4 關：模組快問快答（5 題共 40 分）
+                            </span>
+                            <span id="quizQaProgressLabel" class="text-sm font-black text-emerald-300">第 1 / 5 題</span>
+                        </div>
+                        <div id="quizQaModuleBadge" class="text-xs font-black text-sky-300"></div>
+                        <h3 id="quizQaQuestionText" class="text-lg md:text-xl font-black text-white leading-relaxed"></h3>
+                        <div id="quizQaOptionsWrap" class="space-y-2.5 pt-1"></div>
+                        <div id="quizQaFeedbackBox" class="hidden rounded-xl px-4 py-3 text-sm font-bold leading-relaxed"></div>
+                        <div class="flex items-center justify-between pt-2">
+                            <span id="quizQaScoreLive" class="text-sm font-black text-amber-300">本關累計：0 / 40 分</span>
+                            <button id="btnQuizQaNext" onclick="advanceQuizQuickQa()"
+                                class="hidden px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow cursor-pointer">
+                                下一題 ➔
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- 左下角 GVS 顏色口訣 (放大字體) -->
                 <div
                     class="absolute bottom-3 left-3 bg-slate-900/95 backdrop-blur border border-slate-700 rounded-xl px-4 py-2.5 text-sm shadow-lg pointer-events-none">
@@ -783,9 +826,9 @@
                     </div>
                 </div>
 
-                <!-- 接線錯誤教學提示浮動面板 (放大字體) -->
+                <!-- 接線錯誤教學提示浮動面板 (放大字體，圖層高於模組選單) -->
                 <div id="teachingOverlay"
-                    class="hidden absolute bottom-3 right-3 max-w-lg bg-slate-900/95 backdrop-blur-md border-2 border-rose-500 rounded-2xl p-5 shadow-2xl z-10">
+                    class="hidden absolute bottom-3 right-3 max-w-lg bg-slate-900/95 backdrop-blur-md border-2 border-rose-500 rounded-2xl p-5 shadow-2xl z-30">
                     <div class="flex items-start gap-3.5">
                         <div id="teachingIcon"
                             class="w-11 h-11 rounded-xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-2xl shrink-0">
@@ -855,18 +898,23 @@
                     </div>
                 </div>
 
-                <!-- 未通電或未接對時的遮罩提示 (放大字體) -->
+                <!-- 未通電或未接對時的輕量鎖頭提示（不遮蔽右側應用場景，讓學生先看見情境融入思考） -->
                 <div id="scenarioLockMask"
-                    class="absolute inset-0 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center transition-opacity">
+                    class="absolute inset-0 bg-slate-950/15 flex flex-col items-center justify-end p-3 text-center transition-opacity pointer-events-none">
                     <div
-                        class="w-16 h-16 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-4xl mb-3 shadow-inner">
-                        🔒
+                        class="bg-slate-950/82 border border-amber-400/55 rounded-2xl px-3.5 py-2 shadow-xl backdrop-blur-[2px] flex items-center gap-2.5 max-w-[94%]">
+                        <div
+                            class="w-9 h-9 rounded-xl bg-slate-800/95 border border-slate-600 flex items-center justify-center text-xl shrink-0 shadow-inner">
+                            🔒
+                        </div>
+                        <div class="text-left min-w-0">
+                            <h4 id="lockMaskTitle" class="text-xs md:text-sm font-black text-amber-300 leading-tight">尚未通電啟動</h4>
+                            <p id="lockMaskDesc"
+                                class="text-[11px] md:text-xs text-slate-200 mt-0.5 leading-snug font-medium">
+                                接好杜邦線後，請點擊 micro:bit 上方的 <strong class="text-amber-300">黑色 USB 插頭</strong> 通電！
+                            </p>
+                        </div>
                     </div>
-                    <h4 id="lockMaskTitle" class="text-lg font-black text-white">尚未通電啟動</h4>
-                    <p id="lockMaskDesc"
-                        class="text-sm md:text-base text-slate-300 mt-2 max-w-xs leading-relaxed font-medium">
-                        接好杜邦線後，請點擊 micro:bit 上方的 <strong class="text-amber-300">黑色 USB 插頭</strong> 通電！
-                    </p>
                 </div>
             </div>
 
@@ -964,7 +1012,7 @@
                         class="w-11 h-11 rounded-xl bg-amber-400 text-slate-950 font-black flex items-center justify-center text-xl">🏆</span>
                     <div>
                         <h3 class="text-lg md:text-xl font-black text-white">啟動隨堂測驗</h3>
-                        <p class="text-sm text-slate-300">輸入相同 4 位數代碼，將抽出相同的 4 題（2基礎 + 1組合 + 1看接線選積木）</p>
+                        <p class="text-sm text-slate-300">輸入相同 4 位數代碼，全班抽出相同考題（接線20 + 設定20 + 應用20 + 5題快問快答40）</p>
                     </div>
                 </div>
                 <button onclick="closeQuizSetupModal()"
@@ -979,9 +1027,9 @@
                         class="w-full px-4 py-3 rounded-xl bg-slate-950 border-2 border-slate-700 text-center font-mono text-3xl font-black tracking-widest text-amber-300 focus:outline-none focus:border-amber-400">
                 </div>
 
-                <!-- 即時預覽該 4 位數種子對應的 4 道考題 -->
+                <!-- 即時預覽該 4 位數種子對應的 4 關考題 -->
                 <div class="bg-slate-800/80 border border-slate-700 rounded-xl p-4">
-                    <div class="text-sm text-slate-300 font-black mb-2.5">📋 此題號抽出的 4 道考題（第 3 題組合題、第 4 題看接線選積木）：</div>
+                    <div class="text-sm text-slate-300 font-black mb-2.5">📋 此題號抽出的 4 大測驗關卡（滿分 100 分）：</div>
                     <div id="seedPreviewList" class="space-y-2 text-sm md:text-base font-black text-emerald-300"></div>
                 </div>
 
@@ -1270,9 +1318,13 @@
             <!-- 雲端自動即時存檔狀態 / 未登入盡快登入提醒 -->
             <div id="starRewardCloudBox" class="hidden"></div>
 
-            <!-- 手動關閉按鈕（未登入時並排提供一鍵登入保存按鈕） -->
+            <!-- 手動關閉按鈕（提供「繼續操作」留在操作台體驗，以及「繼續挑戰」返回徽章牆） -->
             <div class="pt-1 flex flex-wrap items-center justify-center gap-2.5">
                 <button id="btnRewardQuickLogin" onclick="startSchoolAccountVerify(false)" class="hidden"></button>
+                <button onclick="hideStarRewardOverlay()"
+                    class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm md:text-base shadow-lg transition cursor-pointer">
+                    🎮 繼續操作
+                </button>
                 <button onclick="hideStarRewardOverlay(); showHomeDashboard()"
                     class="px-6 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm md:text-base shadow-lg transition cursor-pointer">
                     ✨ 繼續挑戰
@@ -1928,9 +1980,15 @@
             {
                 id: 'combo_dht11_relay',
                 isCombo: true,
-                name: '17. [組合題] DHT11 + 繼電器風扇',
-                scenarioName: '溫室高溫自動啟動排風扇',
-                purpose: '同時接好 DHT11 與繼電器共 6 條線：當溫度超過 30°C 時，自動啟動電風扇降溫！',
+                name: '17. 智慧電風扇',
+                scenarioName: '溫室高溫自動散熱系統',
+                appTargetModules: ['dht11_module', 'relay_module'],
+                appHints: [
+                    '溫室需要先量測「空氣溫度 (°C)」：想想哪一個感測模組能同時讀取環境溫度與濕度？',
+                    '要安全控制插座上的 110V 家用大電風扇，需要哪一種電磁開關模組來隔離強電？',
+                    '設定積木時：感測端核對資料腳位，開關端請對照上方積木引腳並設為啟動數值 (1)！'
+                ],
+                purpose: '溫室夏天容易過熱！請挑選兩個合適模組設計自動散熱裝置：當偵測到室內「空氣溫度超過 30°C」時，自動切通插座上的「110V 家用大電風扇」運轉降溫，降回 30°C 以下時自動關閉。',
                 blockBuilder: (p, boardType, sc = state.scenario) => [
                     { color: '#0284c7', html: `DHT11 讀取溫度 <span class="makecode-dropdown">P${p.DHT_S} ▼</span>` },
                     { color: MAKECODE_PIN_COLOR, html: `數位信號寫入 引腳 <span class="makecode-dropdown">P${p.RLY_S} ▼</span> 為 <span class="makecode-pill">${sc.dhtTemp > 30 ? 1 : 0}</span>` }
@@ -1947,9 +2005,15 @@
             {
                 id: 'combo_ultra_servo',
                 isCombo: true,
-                name: '18. [組合題] 超音波 + 伺服馬達捕鼠器',
+                name: '18. 智能捕鼠器',
                 scenarioName: '智慧感應自動揮網捕鼠器',
-                purpose: '同時接好超音波 (4條線) 與伺服馬達 (3條線) 共 7 條線！當老鼠靠近起司 (< 20公分) 時，伺服馬達立刻揮下捕蝶網網住老鼠！',
+                appTargetModules: ['ultrasonic', 'servo_sg90'],
+                appHints: [
+                    '要量測小老鼠與起司之間的「精準公分距離」，應選擇哪一種具備 Trig 與 Echo 腳位的測距模組？',
+                    '要精準控制捕蝶網旋轉到「0° 揮下、90° 待命」，應選擇哪一種可指定角度的馬達？',
+                    '悟空板請記得將伺服馬達插在左側藍色 S0~S7 排針，並將積木腳位與角度設正確！'
+                ],
+                purpose: '保護起司大作戰！當系統測得小老鼠距離起司「小於 20 公分」時，立刻驅動轉軸「精準旋轉至 0°」揮下捕蝶網捕捉老鼠；沒有老鼠靠近時轉軸保持在「90°」待命。',
                 blockBuilder: (p, boardType, sc = state.scenario) => [
                     { color: '#7c3aed', html: `超音波 Trig <span class="makecode-dropdown">P${p.U_TRIG} ▼</span> Echo <span class="makecode-dropdown">P${p.U_ECHO} ▼</span>` },
                     boardType === 'wukong'
@@ -1969,9 +2033,15 @@
             {
                 id: 'combo_button_led',
                 isCombo: true,
-                name: '19. [組合題] 按鈕 + 單色 LED 床頭燈',
+                name: '19. 智慧床頭燈',
                 scenarioName: '按一下開關智慧床頭夜燈',
-                purpose: '同時接好按鈕模組與單色 LED 模組共 6 條線！當按下按鈕時，點亮床頭 LED 夜燈。',
+                appTargetModules: ['button_module', 'led_digital'],
+                appHints: [
+                    '用手指「按一下實體按鍵」切換狀態，輸入端應選擇哪一種最基本的開關感測模組？',
+                    '只需要「全亮 (1)」與「熄滅 (0)」兩種開關狀態的單色燈泡，輸出端應選哪一個單色 LED 模組？',
+                    '核對兩個模組的訊號線腳位，並把 LED 積木數值設為開燈 (1) 即可測試！'
+                ],
+                purpose: '打造一盞操作簡單的床頭小夜燈：只需要「全亮 (1)」與「熄滅 (0)」兩種開關狀態的單色燈泡，只要「用手指按一下實體按鍵」，就能切換夜燈開燈或關燈。',
                 blockBuilder: (p, boardType, sc = state.scenario) => [
                     { color: MAKECODE_PIN_COLOR, html: `數位信號讀取 引腳 <span class="makecode-dropdown">P${p.BTN_S} ▼</span>` },
                     { color: MAKECODE_PIN_COLOR, html: `數位信號寫入 引腳 <span class="makecode-dropdown">P${p.LED_S} ▼</span> 為 <span class="makecode-pill">${sc.ledOn ? 1 : 0}</span>` }
@@ -1988,9 +2058,15 @@
             {
                 id: 'combo_pir_servo',
                 isCombo: true,
-                name: '20. [組合題] PIR 感測 + 伺服馬達垃圾桶',
+                name: '20. 感應垃圾桶',
                 scenarioName: '紅外線感應自動開蓋垃圾桶',
-                purpose: '同時接好 PIR 人體感測器與 SG90 伺服馬達共 6 條線！當手靠近感應區時，垃圾桶蓋自動掀開至 90°！',
+                appTargetModules: ['pir_sensor', 'servo_sg90'],
+                appHints: [
+                    '要感應「人體靠近的紅外線熱源」並內建輸出延時，應選擇哪一種感測模組？',
+                    '要驅動垃圾桶蓋精準掀開至「90°」與蓋回「0°」，應搭配哪一種可定角度馬達？',
+                    '記得檢查兩個模組的訊號引腳，悟空板伺服馬達請接在藍色 S0~S7 排針！'
+                ],
+                purpose: '丟垃圾免碰桶蓋更衛生！當感應到「人體靠近（紅外線熱源）」時，自動驅動轉軸「精準旋轉至 90°」掀開桶蓋；等人物離開且延時結束後，自動轉回「0°」蓋上。',
                 blockBuilder: (p, boardType, sc = state.scenario) => [
                     { color: MAKECODE_PIN_COLOR, html: `數位信號讀取 引腳 <span class="makecode-dropdown">P${p.PIR_S} ▼</span>` },
                     boardType === 'wukong'
@@ -2004,6 +2080,35 @@
                     { id: 'SRV_G', label: '馬達-棕', type: 'G', wireColor: '#78350f', targetPin: 'ANY', desc: '伺服馬達接地 (棕)：接黑色排針' },
                     { id: 'SRV_V', label: '馬達-紅', type: 'V', wireColor: '#ef4444', targetPin: 'ANY', desc: '伺服馬達電源 (紅)：接紅色排針' },
                     { id: 'SRV_S', label: '馬達-橘', type: 'S', isServo: true, wireColor: '#f97316', targetPin: 14, desc: '伺服馬達訊號 (橘)：依積木接對應排針' }
+                ]
+            },
+            {
+                id: 'combo_soil_lcd',
+                isCombo: true,
+                name: '21. 護花使者',
+                scenarioName: '智慧盆栽濕度與澆水紀錄顯示站',
+                appTargetModules: ['soil_moisture', 'lcd1602_i2c'],
+                appHints: [
+                    '要插入花盆泥土中量測「土壤含水程度 (0~1023)」，應選擇哪一種類比感測模組？',
+                    '要在「雙行文字液晶螢幕」即時顯示目前濕度與澆水次數，應搭配哪一種 5V I2C 顯示模組？',
+                    '注意混壓供電：土壤感測器接 3V 與 AIN (P0~P2)；液晶螢幕接 5V (IObit 先插右下 5V USB 再開藍色開關) 與 P19(SCL)/P20(SDA)！'
+                ],
+                purpose: '照顧盆栽不再忘記澆水！系統需即時偵測「花盆土壤的含水程度（0～1023）」，並在「雙行文字液晶螢幕」上即時顯示目前濕度數值與累計澆水次數紀錄！（提醒：液晶螢幕需 5V 供電）',
+                blockBuilder: (p, boardType) => [
+                    { color: MAKECODE_PIN_COLOR, html: `類比信號讀取 引腳 <span class="makecode-dropdown">P${p.SOIL_S} ▼</span>` },
+                    {
+                        isOnStartCBlock: true,
+                        html: `LCD initialize with Address <span class="makecode-pill">0</span>`
+                    }
+                ],
+                pins: [
+                    { id: 'SOIL_G', label: '土壤-G', type: 'G', wireColor: '#1e293b', targetPin: 'ANY', desc: '土壤濕度接地 (黑)：接黑色排針' },
+                    { id: 'SOIL_V', label: '土壤-V', type: 'V', wireColor: '#ef4444', targetPin: 'ANY', desc: '土壤濕度電源 (紅)：接紅色 3V 排針' },
+                    { id: 'SOIL_S', label: '土壤-S', type: 'S', isAnalogIn: true, wireColor: '#eab308', targetPin: 0, desc: '土壤濕度類比訊號 (黃)：接 P0~P2 類比輸入腳位' },
+                    { id: 'LCD_G', label: 'LCD-GND', type: 'G', wireColor: '#1e293b', targetPin: 'ANY', desc: 'LCD 接地 (黑)：接黑色 GND 排針' },
+                    { id: 'LCD_V', label: 'LCD-5V', type: 'V5', wireColor: '#ef4444', targetPin: '5V', desc: 'LCD 5V 電源 (紅)：必須接 5V 紅色排針' },
+                    { id: 'LCD_SDA', label: 'SDA(P20)', type: 'S', isFixedI2C: true, fixedPin: 20, wireColor: '#0ea5e9', targetPin: 20, desc: 'I2C 資料線 (藍)：固定接 P20 (SDA)' },
+                    { id: 'LCD_SCL', label: 'SCL(P19)', type: 'S', isFixedI2C: true, fixedPin: 19, wireColor: '#22c55e', targetPin: 19, desc: 'I2C 時脈線 (綠)：固定接 P19 (SCL)' }
                 ]
             }
         ];
@@ -2519,6 +2624,18 @@
                     answer: 0,
                     explain: 'PIR 感應到熱源輸出 1 ➔ 伺服馬達轉 90° 開蓋；離開後等輸出延時歸零變為 0 ➔ 轉回 0° 關蓋。'
                 }
+            },
+            combo_soil_lcd: {
+                tasks: [
+                    { key: 'water', label: '點擊「🚿 澆水一次」，觀察 LCD 即時顯示濕度上升與澆水次數 +1' },
+                    { key: 'evap_or_bl', label: '點擊「☀️ 陽光蒸發」或「💡 背光」，觀察花盆與螢幕變化' }
+                ],
+                quiz: {
+                    q: '在「護花使者」同時使用土壤溼度檢測模組與 I2C LCD1602 時，下列接線觀念何者正確？',
+                    options: ['土壤模組接 3V 與類比腳位 (P0~P2)，LCD1602 接 5V 與 P19(SCL)/P20(SDA)', '兩個模組都可以隨便接 3V 和 P8', 'LCD1602 不需要開啟 IObit 5V 電源就能顯示'],
+                    answer: 0,
+                    explain: '這是經典的混壓接線：土壤感測器使用 3V 與 AIN 腳位，LCD1602 必須接 5V 與固定 I2C 腳位 P19/P20！'
+                }
             }
         };
 
@@ -2602,6 +2719,8 @@
                 motorOverheatDismissed: false,
                 // 土壤溼度檢測模組狀態
                 soilMoisture: 22,           // 土壤含水百分比 (0 ~ 100%，對應類比讀值 0 ~ 1023)
+                soilWaterCount: 0,          // 護花使者組合題：澆水次數紀錄
+                soilWatering: false,        // 護花使者組合題：澆水動畫狀態
                 wateringPouring: false,     // 是否按住澆花按鈕傾倒澆水
                 wateringTilt: 0,            // 澆花器傾斜出水量控制桿 (0 ~ 100)
                 soilLastTickMs: 0,
@@ -2622,6 +2741,13 @@
                 stageCompleted: [false, false, false, false],
                 stageMistakes: [0, 0, 0, 0],
                 totalScore: 0,
+                quickQa: {
+                    questions: [],      // 5 題由種子碼抽出的快問快答 { modName, q, options, answer, explain }
+                    currentIdx: 0,
+                    answers: [],        // 每題作答索引
+                    correctCount: 0,
+                    finished: false
+                },
                 blockQuiz: {
                     isBlockStage: false,
                     isServoTarget: false,
@@ -2639,8 +2765,25 @@
             },
             practiceCompletedIds: new Set(),
             blockPracticeCompletedIds: new Set(),
+            appPracticeCompletedIds: new Set(),
             practiceStars: {},           // { [modId]: 1~5 } 練習接線各關最高星數 (1星=1分)
             blockPracticeStars: {},      // { [modId]: 1~5 } 練習設定各關最高星數 (1星=1分)
+            appPracticeStars: {},        // { [modId]: 1~10 } 練習應用各關最高星數 (雙模組各5★，不計入勳章牆)
+            appPracticeSlotStars: {},    // { [modId]: [模組一星數, 模組二星數] } 供創客成就鑑定書顯示「一★ / 二★」
+            appBuilder: {
+                slotModules: [null, null],       // 兩個模組槽各自選取的單模組 ID
+                slotPins: [[], []],              // 兩個槽各自帶有 SLOT0_ / SLOT1_ 前綴的接腳
+                slotPinMaps: [{}, {}],           // 兩個槽各自指派的預期腳位
+                slotSettings: [                  // 方案 A：兩槽各自互動設定的積木引腳與數值
+                    { pin: '', pin2: '', val: '' },
+                    { pin: '', pin2: '', val: '' }
+                ],
+                slotMistakes: [
+                    { wrongModule: false, wrongWire: false, wrongSetting: false },
+                    { wrongModule: false, wrongWire: false, wrongSetting: false }
+                ],
+                usedHint: false                  // 是否點擊過 LINE 氣泡提示
+            },
             practiceStats: {
                 totalAttempts: 0,        // 練習模式總通電驗證次數
                 firstTryClears: 0,       // 零失誤一次通關次數
@@ -2686,18 +2829,29 @@
             const selectEl = document.getElementById('moduleSelect');
             const practiceMenu = document.getElementById('practiceModeOptions');
             const blockMenu = document.getElementById('blockPracticeModeOptions');
+            const appMenu = document.getElementById('appPracticeModeOptions');
             if (!selectEl) return;
             const currentVal = String(state.currentModuleIndex || 0);
-            const buildMenuItems = mode => MODULES_DB.map((m, idx) => {
-                const starsMap = mode === 'block_practice' ? state.blockPracticeStars : state.practiceStars;
-                const doneInCurrentMode = mode === 'block_practice' ? state.blockPracticeCompletedIds.has(m.id) : state.practiceCompletedIds.has(m.id);
-                const starVal = Number(starsMap[m.id] || 0);
-                const prefix = starVal > 0 ? `★${starVal} ` : (doneInCurrentMode ? '✅ ' : '');
-                return { idx, label: `${prefix}${m.name}` };
-            });
+            const buildMenuItems = mode => MODULES_DB.map((m, idx) => ({ m, idx }))
+                .filter(({ m }) => mode === 'app_practice' ? Boolean(m.isCombo) : !m.isCombo)
+                .map(({ m, idx }) => {
+                    const starsMap = mode === 'app_practice'
+                        ? state.appPracticeStars
+                        : (mode === 'block_practice' ? state.blockPracticeStars : state.practiceStars);
+                    const doneInCurrentMode = mode === 'app_practice'
+                        ? state.appPracticeCompletedIds.has(m.id)
+                        : (mode === 'block_practice' ? state.blockPracticeCompletedIds.has(m.id) : state.practiceCompletedIds.has(m.id));
+                    const starVal = Number(starsMap[m.id] || 0);
+                    const maxStarText = mode === 'app_practice' ? '/10' : '';
+                    const prefix = starVal > 0 ? `★${starVal}${maxStarText} ` : (doneInCurrentMode ? '✅ ' : '');
+                    return { idx, label: `${prefix}${m.name}` };
+                });
             const practiceItems = buildMenuItems('practice');
             const blockItems = buildMenuItems('block_practice');
-            const selectItems = state.mode === 'block_practice' ? blockItems : practiceItems;
+            const appItems = buildMenuItems('app_practice');
+            const selectItems = state.mode === 'app_practice'
+                ? appItems
+                : (state.mode === 'block_practice' ? blockItems : practiceItems);
             selectEl.innerHTML = selectItems.map(({ idx, label }) => `<option value="${idx}">${label}</option>`).join('');
             selectEl.value = currentVal;
             const renderMenu = (mode, items) => items.map(({ idx, label }) =>
@@ -2705,18 +2859,186 @@
             ).join('');
             if (practiceMenu) practiceMenu.innerHTML = renderMenu('practice', practiceItems);
             if (blockMenu) blockMenu.innerHTML = renderMenu('block_practice', blockItems);
+            if (appMenu) appMenu.innerHTML = renderMenu('app_practice', appItems);
         }
 
         function chooseModeModule(mode, idx) {
             showSimulationWorkspace();
+            state.currentModuleIndex = idx;
             switchMode(mode);
             selectModule(idx, null, mode === 'block_practice');
+        }
+
+        // 判斷目前是否處於「練習應用」或「隨堂測驗第 3 關應用題」雙槽位選模組模式
+        function isAppBuilderActive() {
+            if (state.mode === 'app_practice') return true;
+            if (state.mode === 'quiz' && state.quiz.currentStage === 2) return true;
+            return false;
+        }
+
+        function getAppSlotGeometry() {
+            const cx = state.moduleCenter.x;
+            const cy = state.moduleCenter.y;
+            const slotW = 166;
+            const slotH = 212;
+            const gap = 16;
+            return [
+                { cx: cx - (slotW / 2 + gap / 2), cy, w: slotW, h: slotH },
+                { cx: cx + (slotW / 2 + gap / 2), cy, w: slotW, h: slotH }
+            ];
+        }
+
+        function populateAppSlotSelectors() {
+            const baseMods = MODULES_DB.filter(m => !m.isCombo);
+            const inputIds = ['ultrasonic', 'pir_sensor', 'line_tracker', 'button_module', 'dht11_module', 'soil_moisture'];
+            const motionIds = ['servo_sg90', 'l9110s_motor'];
+            const makeOptions = (slotNum) => {
+                const groups = [
+                    { label: '📡 信號輸入模組', list: baseMods.filter(m => inputIds.includes(m.id)) },
+                    { label: '💡 信號輸出模組', list: baseMods.filter(m => !inputIds.includes(m.id) && !motionIds.includes(m.id)) },
+                    { label: '⚙️ 物理運動模組', list: baseMods.filter(m => motionIds.includes(m.id)) }
+                ];
+                return `<option value="">— 請選擇模組 ${slotNum} —</option>` +
+                    groups.map(g => `<optgroup label="${g.label}">${g.list.map(m => `<option value="${m.id}">${m.name.replace(/^\d+\.\s*/, '')}</option>`).join('')}</optgroup>`).join('');
+            };
+            const s0 = document.getElementById('appSlotSelect0');
+            const s1 = document.getElementById('appSlotSelect1');
+            if (s0) {
+                s0.innerHTML = makeOptions(1);
+                s0.value = state.appBuilder.slotModules[0] || '';
+            }
+            if (s1) {
+                s1.innerHTML = makeOptions(2);
+                s1.value = state.appBuilder.slotModules[1] || '';
+            }
+        }
+
+        function positionAppSlotSelectors() {
+            const layer = document.getElementById('appSlotSelectorsLayer');
+            if (!layer) return;
+            const show = isAppBuilderActive() && !(state.mode === 'quiz' && state.quiz.currentStage === 3);
+            layer.classList.toggle('hidden', !show);
+            if (!show) return;
+
+            const slots = getAppSlotGeometry();
+            [0, 1].forEach(i => {
+                const el = document.getElementById(`appSlotSelect${i}`);
+                if (!el) return;
+                el.style.left = `${Math.round(slots[i].cx)}px`;
+                el.style.top = `${Math.round(slots[i].cy - slots[i].h / 2 + 18)}px`;
+                el.style.width = `${Math.round(slots[i].w - 10)}px`;
+                el.value = state.appBuilder.slotModules[i] || '';
+            });
+        }
+
+        function resetAppBuilderState() {
+            state.appBuilder = {
+                slotModules: [null, null],
+                slotPins: [[], []],
+                slotPinMaps: [{}, {}],
+                slotSettings: [
+                    { pin: '', pin2: '', val: '' },
+                    { pin: '', pin2: '', val: '' }
+                ],
+                slotMistakes: [
+                    { wrongModule: false, wrongWire: false, wrongSetting: false },
+                    { wrongModule: false, wrongWire: false, wrongSetting: false }
+                ],
+                usedHint: false
+            };
+            populateAppSlotSelectors();
+        }
+
+        function assignPinsForAppSlot(slotIdx, subModId) {
+            const subMod = MODULES_DB.find(m => m.id === subModId);
+            if (!subMod) {
+                state.appBuilder.slotPins[slotIdx] = [];
+                state.appBuilder.slotPinMaps[slotIdx] = {};
+                return;
+            }
+            const otherMap = state.appBuilder.slotPinMaps[slotIdx === 0 ? 1 : 0] || {};
+            const usedPins = new Set(Object.values(otherMap).map(v => String(v)));
+            const pinMap = {};
+            const clonedPins = subMod.pins.map(p => {
+                const clone = { ...p, origId: p.id, id: `S${slotIdx}_${p.id}`, slotIdx };
+                if (clone.type === 'S') {
+                    if (clone.isFixedI2C) {
+                        clone.targetPin = clone.fixedPin;
+                    } else if (clone.isFixedSPI) {
+                        clone.targetPin = (state.boardType === 'wukong' && clone.wukongPin !== undefined) ? clone.wukongPin : clone.fixedPin;
+                    } else if (clone.isAnalogIn) {
+                        const pool = [0, 1, 2].filter(x => !usedPins.has(String(x)));
+                        clone.targetPin = pool.length ? pool[Math.floor(Math.random() * pool.length)] : 0;
+                    } else {
+                        const isServo = Boolean(clone.isServo);
+                        const pool = getAvailableSignalPins(isServo).filter(x => !usedPins.has(String(x)));
+                        clone.targetPin = pool.length ? pool[Math.floor(Math.random() * pool.length)] : getAvailableSignalPins(isServo)[0];
+                    }
+                    usedPins.add(String(clone.targetPin));
+                    pinMap[clone.origId] = clone.targetPin;
+                }
+                return clone;
+            });
+            state.appBuilder.slotPins[slotIdx] = clonedPins;
+            state.appBuilder.slotPinMaps[slotIdx] = pinMap;
+            state.appBuilder.slotSettings[slotIdx] = { pin: '', pin2: '', val: '' };
+        }
+
+        function onAppSlotModuleChange(slotIdx, selectedModId) {
+            if (!isAppBuilderActive()) return;
+            disconnectPowerOnWireChange();
+            const val = selectedModId || null;
+            state.appBuilder.slotModules[slotIdx] = val;
+            assignPinsForAppSlot(slotIdx, val);
+            computeLayoutTerminals();
+
+            // 保留另一槽位已接好的杜邦線，僅重建變動槽位的未連接杜邦線
+            const otherPrefix = `WIRE_S${slotIdx === 0 ? 1 : 0}_`;
+            const keptWires = state.wires.filter(w => w.id.startsWith(otherPrefix));
+            const newSlotPins = (state.appBuilder.slotPins[slotIdx] || []).filter(p => !p.isUnusedPin);
+            const totalAfter = keptWires.length + newSlotPins.length;
+            const { gapCenter, halfSpan, startY, stepY } = getUnconnectedWiresLayout(Math.max(3, totalAfter));
+
+            const newWires = newSlotPins.map((p, idx) => {
+                const wy = startY + (keptWires.length + idx) * stepY;
+                const ax = gapCenter - halfSpan;
+                const bxEnd = gapCenter + halfSpan;
+                return {
+                    id: `WIRE_${p.id}`,
+                    name: p.label.split(' ')[0],
+                    color: p.wireColor,
+                    endA: { x: ax, y: wy, homeX: ax, homeY: wy, connectedTo: null },
+                    endB: { x: bxEnd, y: wy, homeX: bxEnd, homeY: wy, connectedTo: null }
+                };
+            });
+            state.wires = [...keptWires, ...newWires];
+            repositionUnconnectedWires();
+            refreshMakeCodeBlocks();
+            updatePowerBannerUI();
+            sound.playClickSnap();
+        }
+
+        function getActiveModulePinsForValidation() {
+            if (isAppBuilderActive()) {
+                return [...(state.appBuilder.slotPins[0] || []), ...(state.appBuilder.slotPins[1] || [])];
+            }
+            const mod = MODULES_DB[state.currentModuleIndex];
+            return mod ? mod.pins : [];
         }
 
         function initSimulator() {
             refreshModuleSelectOptions();
             updateAchievementButtonUI();
             fetchCloudPeerStats();
+
+            // 滑鼠移入頂部模式選單時，自動收起任何已展開的原生 <select> 下拉清單，避免系統層級選單浮在模式選單上方
+            document.querySelectorAll('.mode-dropdown').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    if (document.activeElement && document.activeElement.tagName === 'SELECT') {
+                        document.activeElement.blur();
+                    }
+                });
+            });
 
             resizeSimCanvas();
             window.addEventListener('resize', resizeSimCanvas);
@@ -2768,8 +3090,8 @@
                 }
             });
             selectModule(0);
-            renderAchievementModalSections();
-            initSchoolGasAuth();
+            try { renderAchievementModalSections(); } catch (e) { console.error('renderAchievementModalSections error:', e); }
+            try { initSchoolGasAuth(); } catch (e) { console.error('initSchoolGasAuth error:', e); }
             requestAnimationFrame(masterLoop);
         }
 
@@ -2801,6 +3123,8 @@
             state.scenario.motorOverheatDismissed = false;
             state.scenario.spiderDrop = 0.48;
             state.scenario.soilMoisture = 22;
+            state.scenario.soilWaterCount = 0;
+            state.scenario.soilWatering = false;
             state.scenario.wateringPouring = false;
             state.scenario.wateringTilt = 0;
             state.scenario.soilLastTickMs = 0;
@@ -2818,6 +3142,9 @@
             state.usbPressStart = null;
             state.quiz.blockQuiz.isBlockStage = actualBlockStage;
             resetLevelSession();
+            if (isAppBuilderActive()) {
+                resetAppBuilderState();
+            }
             hideTeachingOverlay();
 
             computeLayoutTerminals();
@@ -3432,7 +3759,33 @@
             const mod = MODULES_DB[state.currentModuleIndex];
             const numPins = mod.pins.length;
 
-            if (mod.isCombo && numPins >= 6) {
+            if (isAppBuilderActive()) {
+                // 練習應用 / 測驗應用題：兩個獨立模組槽各自在底部排列自己的接腳
+                const slots = getAppSlotGeometry();
+                const allTerms = [];
+                [0, 1].forEach(slotIdx => {
+                    const sPins = state.appBuilder.slotPins[slotIdx] || [];
+                    const sc = slots[slotIdx];
+                    const spacing = sPins.length >= 6 ? 26 : (sPins.length === 5 ? 30 : (sPins.length === 4 ? 36 : 42));
+                    sPins.forEach((p, idx) => {
+                        allTerms.push({
+                            id: `MOD_${p.id}`,
+                            group: 'MODULE',
+                            pinId: p.id,
+                            slotIdx,
+                            label: p.label,
+                            type: p.type,
+                            targetPin: p.targetPin,
+                            wireColor: p.wireColor,
+                            x: sc.cx + (idx - (sPins.length - 1) / 2) * spacing,
+                            y: sc.cy + sc.h / 2 - 12
+                        });
+                    });
+                });
+                state.moduleTerminals = allTerms;
+                positionAppSlotSelectors();
+            } else if (mod.isCombo && numPins >= 6) {
+                positionAppSlotSelectors();
                 const firstCount = numPins === 7 ? 4 : 3;
                 state.moduleTerminals = mod.pins.map((p, idx) => {
                     const isSecondMod = idx >= firstCount;
@@ -3489,6 +3842,7 @@
                     y: modPinY
                 }));
             } else {
+                positionAppSlotSelectors();
                 const modPinSpacing = ['pir_sensor', 'soil_moisture', 'ws2812_ring'].includes(mod.id) ? 36 : 28;
                 const modPinStartX = modX - ((numPins - 1) * modPinSpacing) / 2;
                 const modPinY = modY + 95;
@@ -3524,6 +3878,27 @@
 
         // 自動產生相應數量但未連接的杜邦線，整齊排列在擴展板與模組之間的空白中央
         function spawnUnconnectedWires() {
+            if (isAppBuilderActive()) {
+                const activePins = getActiveModulePinsForValidation().filter(p => !p.isUnusedPin);
+                if (!activePins.length) {
+                    state.wires = [];
+                    return;
+                }
+                const { gapCenter, halfSpan, startY, stepY } = getUnconnectedWiresLayout(activePins.length);
+                state.wires = activePins.map((p, idx) => {
+                    const wy = startY + idx * stepY;
+                    const ax = gapCenter - halfSpan;
+                    const bxEnd = gapCenter + halfSpan;
+                    return {
+                        id: `WIRE_${p.id}`,
+                        name: p.label.split(' ')[0],
+                        color: p.wireColor,
+                        endA: { x: ax, y: wy, homeX: ax, homeY: wy, connectedTo: null },
+                        endB: { x: bxEnd, y: wy, homeX: bxEnd, homeY: wy, connectedTo: null }
+                    };
+                });
+                return;
+            }
             const mod = MODULES_DB[state.currentModuleIndex];
             const activePins = mod.pins.filter(p => !p.isUnusedPin);
             const { gapCenter, halfSpan, startY, stepY } = getUnconnectedWiresLayout(activePins.length);
@@ -3622,6 +3997,9 @@
             bubble.addEventListener('click', () => {
                 if (state.chatBubbleNextIndex < state.chatBubbleQueue.length) {
                     if (state.mode === 'block_practice') {
+                        state.levelSession.chatHintsClicked++;
+                    } else if (state.mode === 'app_practice') {
+                        state.appBuilder.usedHint = true;
                         state.levelSession.chatHintsClicked++;
                     }
                     sound.playClickSnap();
@@ -3784,7 +4162,21 @@
                     </div>
                 `;
                 if (!preserveChat) {
-                    startBlockQuizChatBubbles(bq.chatHints || bq.expectedTaskHint);
+                    if (state.mode === 'quiz') {
+                        // 隨堂測驗設定題不提供 LINE 氣泡提示
+                        clearBlockQuizChatBubbles();
+                    } else {
+                        startBlockQuizChatBubbles(bq.chatHints || bq.expectedTaskHint);
+                    }
+                }
+            } else if (isAppBuilderActive()) {
+                renderAppBuilderMakeCodeBlocks();
+                if (!preserveChat) {
+                    if (state.mode === 'app_practice' && Array.isArray(mod.appHints) && mod.appHints.length) {
+                        startBlockQuizChatBubbles(mod.appHints);
+                    } else {
+                        clearBlockQuizChatBubbles();
+                    }
                 }
             } else {
                 clearBlockQuizChatBubbles();
@@ -3793,17 +4185,132 @@
             }
 
             // 2. 更新右區模組標題與說明
-            const activeWireCount = mod.pins.filter(p => !p.isUnusedPin).length;
+            const activeWireCount = isAppBuilderActive()
+                ? getActiveModulePinsForValidation().filter(p => !p.isUnusedPin).length
+                : mod.pins.filter(p => !p.isUnusedPin).length;
             document.getElementById('scenarioModuleTitle').textContent = mod.name;
             document.getElementById('scenarioPinCountBadge').textContent = state.quiz.blockQuiz.isBlockStage
                 ? '已接好電路'
-                : `${activeWireCount} 條線`;
+                : (isAppBuilderActive() ? (activeWireCount > 0 ? `已選 ${activeWireCount} 條線` : '請選 2 個模組') : `${activeWireCount} 條線`);
             document.getElementById('scenarioModulePurpose').textContent = state.quiz.blockQuiz.isBlockStage
                 ? `【看接線選積木】${state.quiz.blockQuiz.expectedTaskHint}，完成後點擊 USB 插頭通電！`
                 : mod.purpose;
 
             // 3. 建立對應模組的大字體互動控制元件
             buildScenarioControls(mod.id);
+        }
+
+        function getAppSlotValSpec(appModId, subModId) {
+            if (subModId === 'lcd1602_i2c') {
+                return { needsVal: true, label: '位址', options: ['0', '39', '63'], validVals: ['0'], hint: 'LCD 初始化位址請填 0' };
+            }
+            if (subModId === 'relay_module' || subModId === 'led_digital') {
+                return { needsVal: true, label: '電位', options: ['0', '1'], validVals: ['1'], hint: '啟動輸出請設為 1' };
+            }
+            if (subModId === 'servo_sg90') {
+                if (appModId === 'combo_ultra_servo') {
+                    return { needsVal: true, label: '角度', options: ['0', '90', '180'], validVals: ['0', '90'], hint: '捕鼠器揮網角度 0° 或待命 90°' };
+                }
+                return { needsVal: true, label: '角度', options: ['0', '90', '180'], validVals: ['90'], hint: '感應開蓋角度請設為 90°' };
+            }
+            if (subModId === 'ws2812_ring') {
+                return { needsVal: true, label: '顆數', options: ['1', '4', '8', '12'], validVals: ['8'], hint: '燈環共 8 顆 LED' };
+            }
+            if (subModId === 'led_analog') {
+                return { needsVal: true, label: '亮度', options: ['0', '512', '1023'], validVals: ['512', '1023'], hint: '類比亮度請設 512 或 1023' };
+            }
+            return { needsVal: false, label: '', options: [], validVals: [], hint: '' };
+        }
+
+        function onAppBlockSettingChange(slotIdx, field, value) {
+            if (!state.appBuilder.slotSettings[slotIdx]) {
+                state.appBuilder.slotSettings[slotIdx] = { pin: '', pin2: '', val: '' };
+            }
+            state.appBuilder.slotSettings[slotIdx][field] = value;
+            disconnectPowerOnWireChange();
+        }
+
+        function renderAppBuilderMakeCodeBlocks() {
+            const blockWrap = document.getElementById('makecodeBlockContainer');
+            if (!blockWrap) return;
+            const mod = MODULES_DB[state.currentModuleIndex];
+            const slots = state.appBuilder.slotModules;
+            const selectStyle = 'bg-black/45 border border-white/40 text-white rounded-full px-2.5 py-0.5 font-black text-sm md:text-base cursor-pointer focus:outline-none';
+            const blocksHtml = [];
+
+            const makePinSelect = (slotIdx, field, isServo, isAnalogIn, curVal) => {
+                const pool = isAnalogIn ? [0, 1, 2] : getAvailableSignalPins(isServo);
+                const opts = `<option value="" class="bg-slate-900 text-white">選引腳</option>` +
+                    pool.map(p => `<option value="${p}" class="bg-slate-900 text-white" ${String(curVal) === String(p) ? 'selected' : ''}>${formatPinDisplay(p)}</option>`).join('');
+                return `<select onchange="onAppBlockSettingChange(${slotIdx}, '${field}', this.value)" class="${selectStyle}">${opts}</select>`;
+            };
+
+            const makeValSelect = (slotIdx, spec, curVal) => {
+                const opts = `<option value="" class="bg-white text-slate-950">選${spec.label}</option>` +
+                    spec.options.map(v => `<option value="${v}" class="bg-white text-slate-950" ${String(curVal) === String(v) ? 'selected' : ''}>${v}</option>`).join('');
+                return `<select onchange="onAppBlockSettingChange(${slotIdx}, 'val', this.value)" class="bg-white text-slate-950 rounded-full px-2.5 py-0.5 font-mono font-black text-sm md:text-base cursor-pointer focus:outline-none">${opts}</select>`;
+            };
+
+            slots.forEach((subId, idx) => {
+                if (!subId) return;
+                const st = state.appBuilder.slotSettings[idx] || { pin: '', pin2: '', val: '' };
+                const valSpec = getAppSlotValSpec(mod ? mod.id : '', subId);
+                let html = '';
+
+                if (subId === 'lcd1602_i2c') {
+                    html = `
+                        <div class="makecode-onstart-c">
+                            <div class="makecode-onstart-header">當啟動時</div>
+                            <div class="makecode-onstart-mouth">
+                                <div class="makecode-onstart-inner">
+                                    LCD initialize with Address ${makeValSelect(idx, valSpec, st.val)}
+                                </div>
+                            </div>
+                            <div class="makecode-onstart-footer"></div>
+                        </div>`;
+                } else if (subId === 'dht11_module') {
+                    html = `<div class="makecode-block" style="background-color:#0284c7;">DHT11 讀取溫濕度 資料腳位 ${makePinSelect(idx, 'pin', false, false, st.pin)}</div>`;
+                } else if (subId === 'ultrasonic') {
+                    html = `<div class="makecode-block" style="background-color:#7c3aed;">超音波測距 Trig ${makePinSelect(idx, 'pin', false, false, st.pin)} Echo ${makePinSelect(idx, 'pin2', false, false, st.pin2)} 單位 <span class="makecode-dropdown">公分</span></div>`;
+                } else if (subId === 'servo_sg90') {
+                    const isWk = state.boardType === 'wukong';
+                    html = isWk
+                        ? `<div class="makecode-block" style="background-color:${WUKONG_BLOCK_COLOR};">設置 <span class="makecode-dropdown">180°</span> 伺服馬達 ${makePinSelect(idx, 'pin', true, false, st.pin)} 角度為 ${makeValSelect(idx, valSpec, st.val)}</div>`
+                        : `<div class="makecode-block" style="background-color:${MAKECODE_PIN_COLOR};">伺服寫入 引腳 ${makePinSelect(idx, 'pin', false, false, st.pin)} 至 ${makeValSelect(idx, valSpec, st.val)}</div>`;
+                } else if (subId === 'relay_module' || subId === 'led_digital') {
+                    html = `<div class="makecode-block" style="background-color:${MAKECODE_PIN_COLOR};">數位信號寫入 引腳 ${makePinSelect(idx, 'pin', false, false, st.pin)} 為 ${makeValSelect(idx, valSpec, st.val)}</div>`;
+                } else if (subId === 'led_analog') {
+                    html = `<div class="makecode-block" style="background-color:${MAKECODE_PIN_COLOR};">類比信號寫入 引腳 ${makePinSelect(idx, 'pin', false, false, st.pin)} 數字 ${makeValSelect(idx, valSpec, st.val)}</div>`;
+                } else if (subId === 'soil_moisture') {
+                    html = `<div class="makecode-block" style="background-color:${MAKECODE_PIN_COLOR};">類比信號讀取 引腳 ${makePinSelect(idx, 'pin', false, true, st.pin)}</div>`;
+                } else if (subId === 'pir_sensor' || subId === 'button_module' || subId === 'line_tracker') {
+                    html = `<div class="makecode-block" style="background-color:${MAKECODE_PIN_COLOR};">數位信號讀取 引腳 ${makePinSelect(idx, 'pin', false, false, st.pin)}</div>`;
+                } else if (subId === 'ws2812_ring') {
+                    html = `
+                        <div class="makecode-onstart-c">
+                            <div class="makecode-onstart-header">當啟動時</div>
+                            <div class="makecode-onstart-mouth">
+                                <div class="makecode-onstart-inner" style="background-color:#d81b43;">
+                                    引腳 ${makePinSelect(idx, 'pin', false, false, st.pin)} 初始化燈帶 ${makeValSelect(idx, valSpec, st.val)} 顆LED
+                                </div>
+                            </div>
+                            <div class="makecode-onstart-footer"></div>
+                        </div>`;
+                } else if (subId === 'max7219_matrix') {
+                    html = `<div class="makecode-block" style="background-color:#15803d;">Setup MAX7219: CS = ${makePinSelect(idx, 'pin', false, false, st.pin)} (DIN=P15, CLK=P13)</div>`;
+                } else if (subId === 'l9110s_motor') {
+                    html = `<div class="makecode-block" style="background-color:${MAKECODE_PIN_COLOR};">類比信號寫入 A-IA ${makePinSelect(idx, 'pin', false, false, st.pin)} / A-IB ${makePinSelect(idx, 'pin2', false, false, st.pin2)}</div>`;
+                } else {
+                    html = `<div class="makecode-block" style="background-color:${MAKECODE_PIN_COLOR};">控制引腳 ${makePinSelect(idx, 'pin', false, false, st.pin)}</div>`;
+                }
+                blocksHtml.push(html);
+            });
+
+            if (blocksHtml.length === 0) {
+                blockWrap.innerHTML = `<div class="px-4 py-2 rounded-xl bg-slate-900/90 border border-amber-400/60 text-amber-300 font-black text-sm md:text-base shadow-lg">🧩 請先在下方兩個問號槽的下拉選單中，依右側情境挑選兩個合適的模組！</div>`;
+            } else {
+                blockWrap.innerHTML = blocksHtml.join('');
+            }
         }
 
         function renderMakeCodeBlocksHtml(blocks) {
@@ -3835,6 +4342,10 @@
 
         function refreshMakeCodeBlocks() {
             if (state.quiz.blockQuiz.isBlockStage) return;
+            if (isAppBuilderActive()) {
+                renderAppBuilderMakeCodeBlocks();
+                return;
+            }
             const mod = MODULES_DB[state.currentModuleIndex];
             if (!mod || !mod.blockBuilder || !state.currentPinMap) return;
             mod.blocks = mod.blockBuilder(state.currentPinMap, state.boardType, state.scenario);
@@ -4211,7 +4722,7 @@
                     </div>
                 `;
             } else if (modId === 'combo_button_led') {
-                // 組合題 15：按鈕 + 單色 LED 床頭燈
+                // 組合題 19：智慧床頭燈
                 html = `
                     <div class="flex items-center justify-between">
                         <span class="text-base font-black text-slate-200">床頭燈按鈕 (${getPin('BTN_S')})：</span>
@@ -4220,9 +4731,58 @@
                         </button>
                     </div>
                 `;
+            } else if (modId === 'combo_soil_lcd') {
+                // 組合題 21：護花使者 (土壤溼度 + LCD1602 即時顯示濕度與澆水紀錄)
+                const moistVal = Math.round(state.scenario.soilMoisture ?? 320);
+                const waterCnt = Math.round(state.scenario.soilWaterCount ?? 0);
+                html = `
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between text-sm md:text-base font-black text-slate-200">
+                            <span>🌱 土壤濕度：<strong id="lblGuardSoil" class="text-sky-300 font-mono">${moistVal}</strong> / 1023</span>
+                            <span>🚿 澆水紀錄：<strong id="lblGuardWaterCnt" class="text-emerald-300 font-mono">${waterCnt}</strong> 次</span>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="waterFlowerGuardian()" class="flex-1 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-sm shadow cursor-pointer">🚿 澆水一次 (+180)</button>
+                            <button onclick="dryFlowerGuardian()" class="flex-1 py-2 rounded-xl bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-black text-sm cursor-pointer">☀️ 陽光蒸發 (-140)</button>
+                            <button onclick="toggleFlowerGuardianBacklight()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-black text-sm cursor-pointer">💡 背光</button>
+                        </div>
+                    </div>
+                `;
             }
 
             container.innerHTML = html;
+        }
+
+        function waterFlowerGuardian() {
+            if (!state.isPluggedIn || !state.circuitValid) return;
+            const cur = Number(state.scenario.soilMoisture ?? 320);
+            state.scenario.soilMoisture = Math.min(1023, cur + 180);
+            state.scenario.soilWaterCount = Number(state.scenario.soilWaterCount || 0) + 1;
+            state.scenario.soilWatering = true;
+            setTimeout(() => { state.scenario.soilWatering = false; }, 650);
+            const lblM = document.getElementById('lblGuardSoil');
+            const lblW = document.getElementById('lblGuardWaterCnt');
+            if (lblM) lblM.textContent = Math.round(state.scenario.soilMoisture);
+            if (lblW) lblW.textContent = state.scenario.soilWaterCount;
+            sound.playSonarPing(920);
+            markExploreFlag('combo_soil_lcd', 'water');
+        }
+
+        function dryFlowerGuardian() {
+            if (!state.isPluggedIn || !state.circuitValid) return;
+            const cur = Number(state.scenario.soilMoisture ?? 320);
+            state.scenario.soilMoisture = Math.max(40, cur - 140);
+            const lblM = document.getElementById('lblGuardSoil');
+            if (lblM) lblM.textContent = Math.round(state.scenario.soilMoisture);
+            sound.playClickSnap();
+            markExploreFlag('combo_soil_lcd', 'evap_or_bl');
+        }
+
+        function toggleFlowerGuardianBacklight() {
+            if (!state.isPluggedIn || !state.circuitValid) return;
+            state.scenario.lcdBacklight = !state.scenario.lcdBacklight;
+            sound.playClickSnap();
+            markExploreFlag('combo_soil_lcd', 'evap_or_bl');
         }
 
         function setLcdPreset(line1, line2) {
@@ -5429,7 +5989,7 @@
             const quizCard = document.getElementById('conceptQuizCard');
             if (!missionCard || !quizCard) return;
 
-            const isPracticeAny = state.mode === 'practice' || state.mode === 'block_practice';
+            const isPracticeAny = state.mode === 'practice' || state.mode === 'block_practice' || state.mode === 'app_practice';
             const poweredValid = state.isPluggedIn && state.circuitValid;
 
             if (!isPracticeAny || !poweredValid) {
@@ -5459,7 +6019,11 @@
 
             if (titleEl) {
                 if (state.levelSession.awardedThisRun) {
-                    titleEl.textContent = '🌟 本關已過關！可繼續自由操作或重玩刷滿 5 星';
+                    titleEl.textContent = state.mode === 'app_practice'
+                        ? '🌟 本應用題已過關！可繼續自由操作或重玩刷滿 10 星'
+                        : '🌟 本關已過關！可繼續自由操作或重玩刷滿 5 星';
+                } else if (state.mode === 'app_practice') {
+                    titleEl.textContent = '🎯 應用情境測試任務（完成即可獲得雙模組測試星並過關）';
                 } else if (state.mode === 'block_practice') {
                     titleEl.textContent = '🎯 體驗操作台任務（完成即加贈探索星並領星）';
                 } else {
@@ -5510,7 +6074,7 @@
                 state.levelSession.exploreCompleted = true;
                 if (state.mode === 'practice') {
                     showConceptQuizCard();
-                } else if (state.mode === 'block_practice') {
+                } else if (state.mode === 'block_practice' || state.mode === 'app_practice') {
                     finalizePracticeLevelAndAwardStars(true);
                 }
             }
@@ -5518,7 +6082,7 @@
 
         function markExploreFlag(modId, flagKey) {
             if (!state.isPluggedIn || !state.circuitValid) return;
-            if (state.mode !== 'practice' && state.mode !== 'block_practice') return;
+            if (state.mode !== 'practice' && state.mode !== 'block_practice' && state.mode !== 'app_practice') return;
             const mod = MODULES_DB[state.currentModuleIndex];
             if (!mod || mod.id !== modId) return;
 
@@ -5534,7 +6098,7 @@
                     if (!state.levelSession.awardedThisRun) {
                         if (state.mode === 'practice') {
                             showConceptQuizCard();
-                        } else if (state.mode === 'block_practice') {
+                        } else if (state.mode === 'block_practice' || state.mode === 'app_practice') {
                             finalizePracticeLevelAndAwardStars(true);
                         }
                     }
@@ -5633,11 +6197,51 @@
             const prevLevelInfo = getMakerLevelInfo(prevTotals.totalStars);
 
             const isBlockMode = state.mode === 'block_practice';
+            const isAppMode = state.mode === 'app_practice';
             let stars = 1; // 保底通關 1 顆星
             const badges = [{ text: '✅ 基礎通關 +1★', ok: true }];
             let isFirstTry = false;
 
-            if (!isBlockMode) {
+            if (isAppMode) {
+                // 練習應用 10 星計分：兩個模組各自獨立計分（選對模組1 + 接線1 + 設定1 + 測試1 + 不使用提示1 = 每模組最高5★，共10★）
+                stars = 0;
+                badges.length = 0;
+                const ab = state.appBuilder;
+                const noHint = !ab.usedHint;
+                let anyMistake = false;
+
+                const slotStarPair = [0, 0];
+                [0, 1].forEach(slotIdx => {
+                    const subId = ab.slotModules[slotIdx];
+                    const subMod = MODULES_DB.find(m => m.id === subId);
+                    const subShort = subMod ? subMod.name.replace(/^\d+\.\s*/, '').slice(0, 8) : `模組${slotIdx + 1}`;
+                    const mk = ab.slotMistakes[slotIdx] || { wrongModule: false, wrongWire: false, wrongSetting: false };
+                    let sStars = 0;
+
+                    if (!mk.wrongModule) sStars += 1; else anyMistake = true;
+                    if (!mk.wrongWire) sStars += 1; else anyMistake = true;
+                    if (!mk.wrongSetting) sStars += 1; else anyMistake = true;
+                    if (didExplore) sStars += 1;
+                    if (noHint) sStars += 1; else anyMistake = true;
+
+                    slotStarPair[slotIdx] = sStars;
+                    stars += sStars;
+                    badges.push({
+                        text: `🧩 ${subShort}：${sStars}/5★ (選${mk.wrongModule ? 0 : 1}・接${mk.wrongWire ? 0 : 1}・設${mk.wrongSetting ? 0 : 1}・測${didExplore ? 1 : 0}・無提示${noHint ? 1 : 0})`,
+                        ok: sStars === 5
+                    });
+                });
+
+                stars = Math.max(2, Math.min(10, stars));
+                isFirstTry = !anyMistake && didExplore;
+
+                state.appPracticeCompletedIds.add(mod.id);
+                const prevBest = Number(state.appPracticeStars[mod.id] || 0);
+                if (stars >= prevBest) {
+                    state.appPracticeStars[mod.id] = stars;
+                    state.appPracticeSlotStars[mod.id] = [...slotStarPair];
+                }
+            } else if (!isBlockMode) {
                 // 練習接線五星配分：保底1 + 思考精準(0錯無求助+2, 1錯無求助+1) + 操作台探索(+1) + 概念快答一次答對(+1)
                 const m = state.levelSession.wireMistakes;
                 const usedHint = state.levelSession.usedManualHint;
@@ -5953,12 +6557,24 @@
             const medalCaption = document.getElementById('starRewardMedalCaption');
             if (!overlay || !rowEl) return;
 
-            if (badgeEl) badgeEl.textContent = isBlockMode ? '🧩 練習設定・獲得創客星力' : '🛠️ 練習接線・獲得創客星力';
+            const isAppMode = state.mode === 'app_practice';
+            const maxRewardStars = isAppMode ? 10 : 5;
+            if (badgeEl) badgeEl.textContent = isAppMode
+                ? '🚀 練習應用・雙模組實戰評價'
+                : (isBlockMode ? '🧩 練習設定・獲得創客星力' : '🛠️ 練習接線・獲得創客星力');
             if (titleEl) titleEl.textContent = modName;
-            if (subEl) subEl.textContent = stars === 5
-                ? '🏆 神乎其技！單關 5 顆星滿分入袋！'
-                : (stars >= 4 ? '🌟 手法俐落！離單關滿分 5 顆星只差一步！' : '👍 成功點亮電路！下次先瞄一眼積木再通電就能賺滿 5 顆星！');
-            if (scoreEl) scoreEl.textContent = `本關賺取 ${stars} / 5 顆星（系統自動保留最高星數）`;
+            if (subEl) {
+                if (isAppMode) {
+                    subEl.textContent = stars === 10
+                        ? '🏆 滿分 10 顆星！雙模組選材、接線、設定與測試全數完美過關！'
+                        : (stars >= 8 ? `🌟 表現優異！獲得 ${stars}/10 顆星，再挑戰一次就能衝滿 10 星！` : `👍 成功完成應用挑戰（${stars}/10 顆星），減少失誤與提示就能拿更多星！`);
+                } else {
+                    subEl.textContent = stars === 5
+                        ? '🏆 神乎其技！單關 5 顆星滿分入袋！'
+                        : (stars >= 4 ? '🌟 手法俐落！離單關滿分 5 顆星只差一步！' : '👍 成功點亮電路！下次先瞄一眼積木再通電就能賺滿 5 顆星！');
+                }
+            }
+            if (scoreEl) scoreEl.textContent = `本關賺取 ${stars} / ${maxRewardStars} 顆星（系統自動保留最高星數）`;
 
             // 升級只使用獨立的全畫面慶祝圖層，過關卡片不再插入額外訊息框。
             const lv = levelInfo || getMakerLevelInfo(getPracticeStarTotals().totalStars);
@@ -5966,29 +6582,42 @@
                 levelUpBanner.classList.add('hidden');
             }
 
-            // 立體五星上方：顯示本關對應的官方透明 PNG 模組勳章（單模組 1 枚，組合應用題並列顯示 2 枚）
+            // 立體星星上方：練習應用改顯示即時互動操作台動態情境畫面（不顯示於勳章牆）；一般練習顯示模組勳章
             const medalIds = LEVEL_TO_MEDAL_IDS[modId] || ['single_led'];
             const medalStatuses = medalIds.map(mId => getPhysicalMedalStatus(mId));
             const pair = getModuleStarPair(modId);
 
             if (medalSvgWrap) {
-                const medalSize = medalStatuses.length > 1 ? 210 : 280;
-                medalSvgWrap.innerHTML = medalStatuses.map((st, idx) => {
-                    const styleStr = st.visualState === 'mastered'
-                        ? 'opacity: 1; filter: drop-shadow(0 0 14px rgba(250,204,21,0.72));'
-                        : (st.visualState === 'partial'
-                            ? 'opacity: 1;'
-                            : 'opacity: 0.78; filter: grayscale(100%) brightness(0.78);');
-                    const plusBadge = idx > 0
-                        ? `<span class="text-lg font-black text-amber-300/80 select-none">＋</span>`
-                        : '';
-                    const categoryName = st.category === 'input'
-                        ? '信號輸入'
-                        : (st.category === 'motion' ? '物理運動' : '信號輸出');
-                    const remaining = Math.max(0, st.maxStars - st.sumStars);
-                    const tooltip = `[${categoryName}-${st.medalName}] 目前 ${st.sumStars}/${st.maxStars}★（接${st.wStar}＋設${st.bStar}，${remaining > 0 ? `還差${remaining}★滿星制霸` : '已達滿星制霸'}）`;
-                    return `${plusBadge}<div class="reward-medal-target flex items-center justify-center transition-all" data-medal-id="${st.id}" data-reward-tooltip="${tooltip.replace(/&/g, '&amp;').replace(/\"/g, '&quot;')}" style="${styleStr};width:${medalSize}px;height:${medalSize}px;max-width:42vw;max-height:38vh">${buildPhysicalMedalImgHtml(st.id, 'w-full h-full')}</div>`;
-                }).join('');
+                if (isAppMode) {
+                    medalSvgWrap.innerHTML = `
+                        <div class="relative rounded-2xl overflow-hidden border-2 border-amber-400/75 shadow-2xl bg-slate-950" style="width:min(380px, 82vw); aspect-ratio:420/290;">
+                            <canvas id="starRewardScenarioMirror" width="420" height="290" class="w-full h-full block"></canvas>
+                        </div>
+                    `;
+                    const mirrorC = document.getElementById('starRewardScenarioMirror');
+                    if (mirrorC && scenarioCanvas) {
+                        const mCtx = mirrorC.getContext('2d');
+                        mCtx.drawImage(scenarioCanvas, 0, 0, mirrorC.width, mirrorC.height);
+                    }
+                } else {
+                    const medalSize = medalStatuses.length > 1 ? 210 : 280;
+                    medalSvgWrap.innerHTML = medalStatuses.map((st, idx) => {
+                        const styleStr = st.visualState === 'mastered'
+                            ? 'opacity: 1; filter: drop-shadow(0 0 14px rgba(250,204,21,0.72));'
+                            : (st.visualState === 'partial'
+                                ? 'opacity: 1;'
+                                : 'opacity: 0.78; filter: grayscale(100%) brightness(0.78);');
+                        const plusBadge = idx > 0
+                            ? `<span class="text-lg font-black text-amber-300/80 select-none">＋</span>`
+                            : '';
+                        const categoryName = st.category === 'input'
+                            ? '信號輸入'
+                            : (st.category === 'motion' ? '物理運動' : '信號輸出');
+                        const remaining = Math.max(0, st.maxStars - st.sumStars);
+                        const tooltip = `[${categoryName}-${st.medalName}] 目前 ${st.sumStars}/${st.maxStars}★（接${st.wStar}＋設${st.bStar}，${remaining > 0 ? `還差${remaining}★滿星制霸` : '已達滿星制霸'}）`;
+                        return `${plusBadge}<div class="reward-medal-target flex items-center justify-center transition-all" data-medal-id="${st.id}" data-reward-tooltip="${tooltip.replace(/&/g, '&amp;').replace(/\"/g, '&quot;')}" style="${styleStr};width:${medalSize}px;height:${medalSize}px;max-width:42vw;max-height:38vh">${buildPhysicalMedalImgHtml(st.id, 'w-full h-full')}</div>`;
+                    }).join('');
+                }
             }
             if (medalCaption) {
                 if (medalStatuses.length === 1) {
@@ -6030,21 +6659,26 @@
             refreshStarRewardDynamicStatus();
             ensureRewardHoverTooltipHandlers();
 
-            // 先渲染 5 顆未點亮的灰星
-            rowEl.innerHTML = Array.from({ length: 5 }, (_, i) =>
-                `<div id="starSlot_${i}" class="star-slot" data-reward-tooltip="可重複挑戰本關，系統只保留最高分紀錄" aria-label="可重複挑戰，最高星數會被保留">${buildFacetedStarSvg(false, i)}</div>`
+            // 先渲染未點亮的灰星（一般練習 5 顆；練習應用雙模組 10 顆，兩排各 5 顆）
+            const starSizeStyle = isAppMode ? 'style="width:46px;height:46px;"' : '';
+            rowEl.className = isAppMode
+                ? 'grid grid-cols-5 gap-2 md:gap-3 justify-items-center max-w-xs mx-auto py-1'
+                : 'flex items-center justify-center gap-2.5 md:gap-4 py-1';
+            rowEl.innerHTML = Array.from({ length: maxRewardStars }, (_, i) =>
+                `<div id="starSlot_${i}" class="star-slot" ${starSizeStyle} data-reward-tooltip="可重複挑戰本關，系統只保留最高分紀錄" aria-label="可重複挑戰，最高星數會被保留">${buildFacetedStarSvg(false, i)}</div>`
             ).join('');
 
             overlay.classList.remove('hidden');
 
-            // 逐顆點亮立體金星 (每 340ms 一顆，搭配升調星光音效；不自動關閉，留待使用者手動點選離開)
+            // 逐顆點亮立體金星 (不自動關閉，留待使用者點「繼續操作」或「繼續挑戰」離開)
+            const stepDelay = isAppMode ? 210 : 340;
             for (let i = 0; i < stars; i++) {
                 const tId = setTimeout(() => {
                     const slot = document.getElementById(`starSlot_${i}`);
                     if (!slot) return;
                     slot.innerHTML = buildFacetedStarSvg(true, i);
                     slot.classList.add('is-lit');
-                    sound.playStarChime(i);
+                    sound.playStarChime(i % 5);
                     const medalTarget = document.querySelector('#starRewardMedalSvgWrap .reward-medal-target');
                     if (medalTarget) {
                         medalTarget.classList.add('medal-absorbing');
@@ -6069,10 +6703,10 @@
         }
 
         function countUnconnectedRequiredPins() {
-            const mod = MODULES_DB[state.currentModuleIndex];
-            if (!mod) return 0;
+            const pins = getActiveModulePinsForValidation();
+            if (!pins.length) return 0;
             let missing = 0;
-            mod.pins.forEach(reqPin => {
+            pins.forEach(reqPin => {
                 if (reqPin.isUnusedPin) return;
                 const modTermId = `MOD_${reqPin.id}`;
                 let connectedBoardTerm = null;
@@ -6349,7 +6983,139 @@
                 }
             };
 
-            // 若為「練習設定」模式或隨堂測驗第 4 題「看已接好電路選積木題」，檢查學生選擇的程式積木、腳位與電位值
+            // 若為「練習應用」或「隨堂測驗第 3 關應用題」雙槽位選模組＋接線＋積木設定模式
+            if (isAppBuilderActive()) {
+                const chosen = state.appBuilder.slotModules;
+                const targets = mod.appTargetModules || [];
+                const activePins = getActiveModulePinsForValidation();
+                const uses5VInApp = activePins.some(p => p.type === 'V5');
+
+                // 1. 檢查兩個模組槽是否皆已選擇且符合情境需求（順序無關）
+                if (!chosen[0] || !chosen[1]) {
+                    pushErr('special_pin', `<li>• 請先在畫布右側兩個問號槽上方的下拉選單中，<strong class="text-amber-300">挑選兩個合適的模組</strong>！</li>`);
+                    return { isValid: false, errors, errorEntries };
+                }
+                if (chosen[0] === chosen[1]) {
+                    state.appBuilder.slotMistakes[0].wrongModule = true;
+                    state.appBuilder.slotMistakes[1].wrongModule = true;
+                    pushErr('special_pin', `<li>• 兩個模組槽不能選擇相同的模組喔！請依右側情境挑選「感測/輸入」與「執行/顯示」兩個不同模組。</li>`);
+                    return { isValid: false, errors, errorEntries };
+                }
+                [0, 1].forEach(i => {
+                    if (!targets.includes(chosen[i])) {
+                        state.appBuilder.slotMistakes[i].wrongModule = true;
+                        pushErr('special_pin', `<li>• <strong class="text-amber-300">模組槽 ${i + 1}</strong> 選擇的模組不適合本題情境喔！請再仔細閱讀右上角情境說明並重新選擇。</li>`);
+                    }
+                });
+                if (errors.length > 0) {
+                    return { isValid: false, errors, errorEntries };
+                }
+
+                // 2. 逐槽檢查接線與方案 A 積木設定（訊號腳位只要接對安全腳位且與積木所選一致即可！）
+                [0, 1].forEach(slotIdx => {
+                    const subId = chosen[slotIdx];
+                    const subMod = MODULES_DB.find(m => m.id === subId);
+                    const subName = subMod ? subMod.name.replace(/^\d+\.\s*/, '') : `模組 ${slotIdx + 1}`;
+                    const sPins = state.appBuilder.slotPins[slotIdx] || [];
+                    const st = state.appBuilder.slotSettings[slotIdx] || { pin: '', pin2: '', val: '' };
+                    const actualSigPins = {};
+
+                    sPins.forEach(reqPin => {
+                        if (reqPin.isUnusedPin) return;
+                        const modTermId = `MOD_${reqPin.id}`;
+                        let connectedBoardTerm = null;
+                        for (const w of state.wires) {
+                            if (w.endA.connectedTo === modTermId && w.endB.connectedTo) { connectedBoardTerm = findTerminalById(w.endB.connectedTo); break; }
+                            if (w.endB.connectedTo === modTermId && w.endA.connectedTo) { connectedBoardTerm = findTerminalById(w.endA.connectedTo); break; }
+                        }
+                        if (!connectedBoardTerm) {
+                            state.appBuilder.slotMistakes[slotIdx].wrongWire = true;
+                            pushErr('signal_pin', `<li>• <strong class="text-amber-300">${subName} 的 ${reqPin.label}</strong> 尚未連接到擴展板！</li>`);
+                            return;
+                        }
+                        if (reqPin.type === 'G' && connectedBoardTerm.rowType !== 'G') {
+                            state.appBuilder.slotMistakes[slotIdx].wrongWire = true;
+                            pushErr('power_gnd', `<li>• <strong class="text-amber-300">${subName} 的 ${reqPin.label}</strong> 是接地線，請接到 <strong>黑色 G (GND) 排針</strong>！</li>`);
+                        } else if (reqPin.type === 'V' && connectedBoardTerm.rowType !== 'V') {
+                            state.appBuilder.slotMistakes[slotIdx].wrongWire = true;
+                            pushErr('power_gnd', `<li>• <strong class="text-amber-300">${subName} 的 ${reqPin.label}</strong> 是 3V 電源線，請接到 <strong>紅色 3V 排針</strong>！</li>`);
+                        } else if (reqPin.type === 'V5' && connectedBoardTerm.rowType !== 'V5') {
+                            state.appBuilder.slotMistakes[slotIdx].wrongWire = true;
+                            pushErr('voltage_5v', `<li>• <strong class="text-amber-300">${subName} 的 ${reqPin.label}</strong> 必須連接 <strong>紅色 5V 排針</strong>（不可接 3V）！</li>`);
+                        } else if (reqPin.type === 'S') {
+                            const isWukongServo = state.boardType === 'wukong' && reqPin.isServo;
+                            if (reqPin.isFixedI2C) {
+                                if (connectedBoardTerm.rowType !== 'S' || String(connectedBoardTerm.pinNum) !== String(reqPin.fixedPin)) {
+                                    state.appBuilder.slotMistakes[slotIdx].wrongWire = true;
+                                    pushErr('special_pin', `<li>• <strong class="text-amber-300">${subName} 的 ${reqPin.label}</strong> 是 I2C 固定腳位，請接到 <strong>P${reqPin.fixedPin}</strong>！</li>`);
+                                }
+                            } else if (connectedBoardTerm.rowType !== 'S') {
+                                state.appBuilder.slotMistakes[slotIdx].wrongWire = true;
+                                pushErr('signal_pin', `<li>• <strong class="text-amber-300">${subName} 的 ${reqPin.label}</strong> 是訊號線，請接到擴展板的訊號排針！</li>`);
+                            } else if (isWukongServo && connectedBoardTerm.section !== 'SERVO') {
+                                state.appBuilder.slotMistakes[slotIdx].wrongWire = true;
+                                pushErr('special_pin', `<li>• 在悟空板上，<strong class="text-amber-300">${subName}</strong> 訊號線需接在左側 <strong>藍色 S0~S7 排針</strong>！</li>`);
+                            } else if (!isWukongServo && connectedBoardTerm.section === 'SERVO') {
+                                state.appBuilder.slotMistakes[slotIdx].wrongWire = true;
+                                pushErr('special_pin', `<li>• 左側藍色 S0~S7 專供伺服馬達使用，請將 <strong class="text-amber-300">${subName}</strong> 改接右側黃色訊號排針！</li>`);
+                            } else if (reqPin.isAnalogIn && ![0, 1, 2].includes(Number(connectedBoardTerm.pinNum))) {
+                                state.appBuilder.slotMistakes[slotIdx].wrongWire = true;
+                                pushErr('special_pin', `<li>• <strong class="text-amber-300">${subName}</strong> 需要類比輸入 (AIN)，請將訊號線接到 <strong>P0、P1 或 P2</strong>！</li>`);
+                            } else {
+                                actualSigPins[reqPin.origId] = String(connectedBoardTerm.pinNum);
+                            }
+                        }
+                    });
+
+                    // 3. 檢查該槽方案 A 積木引腳與數值設定
+                    if (subId === 'ultrasonic') {
+                        if (!st.pin || !st.pin2) {
+                            state.appBuilder.slotMistakes[slotIdx].wrongSetting = true;
+                            pushErr('signal_pin', `<li>• 請在上方 <strong class="text-amber-300">${subName}</strong> 積木中設定 <strong>Trig 與 Echo 引腳</strong>！</li>`);
+                        } else if ((actualSigPins.TRIG && st.pin !== actualSigPins.TRIG) || (actualSigPins.ECHO && st.pin2 !== actualSigPins.ECHO)) {
+                            state.appBuilder.slotMistakes[slotIdx].wrongSetting = true;
+                            pushErr('signal_pin', `<li>• <strong class="text-amber-300">${subName}</strong> 積木設定的 Trig/Echo 引腳與您實際接線的擴展板引腳不一致！</li>`);
+                        }
+                    } else if (subId !== 'lcd1602_i2c') {
+                        const firstActualPin = Object.values(actualSigPins)[0];
+                        if (!st.pin) {
+                            state.appBuilder.slotMistakes[slotIdx].wrongSetting = true;
+                            pushErr('signal_pin', `<li>• 請在上方 <strong class="text-amber-300">${subName}</strong> 積木中選擇對應的 <strong>引腳編號</strong>！</li>`);
+                        } else if (firstActualPin && String(st.pin) !== String(firstActualPin)) {
+                            state.appBuilder.slotMistakes[slotIdx].wrongSetting = true;
+                            pushErr('signal_pin', `<li>• <strong class="text-amber-300">${subName}</strong> 積木選的是 <strong>${formatPinDisplay(st.pin)}</strong>，但您實際把線接在 <strong>${formatPinDisplay(firstActualPin)}</strong> 喔！</li>`);
+                        }
+                    }
+
+                    const valSpec = getAppSlotValSpec(mod.id, subId);
+                    if (valSpec.needsVal) {
+                        if (st.val === '') {
+                            state.appBuilder.slotMistakes[slotIdx].wrongSetting = true;
+                            pushErr('signal_pin', `<li>• 請在上方 <strong class="text-amber-300">${subName}</strong> 積木中設定 <strong>${valSpec.label}</strong>（${valSpec.hint}）！</li>`);
+                        } else if (!valSpec.validVals.includes(String(st.val))) {
+                            state.appBuilder.slotMistakes[slotIdx].wrongSetting = true;
+                            pushErr('signal_pin', `<li>• <strong class="text-amber-300">${subName}</strong> 積木的 ${valSpec.label} 設為 <strong>${st.val}</strong> 不符合情境需求（${valSpec.hint}）！</li>`);
+                        }
+                    }
+                });
+
+                // 檢查 IObit 5V 外部供電
+                if (state.boardType === 'iobit' && uses5VInApp) {
+                    if (state.iobitUsbLocation !== 'bottom_right') {
+                        pushErr('voltage_5v', `<li>• 您的模組組合包含 <strong class="text-amber-300">5V 裝置</strong>，請依「先插電線、後按開關」將 USB 改插至 IObit 右下角 <strong>5V USB 接口</strong>，再按下藍色開關！</li>`);
+                    } else if (!state.iobitPowerSwitchOn) {
+                        pushErr('voltage_5v', `<li>• 5V USB 電源線已插妥，請點擊按下 IObit 右下角的 <strong class="text-sky-300">藍色 Power Switch 開關</strong> 送電！</li>`);
+                    }
+                }
+
+                return {
+                    isValid: errors.length === 0,
+                    errors,
+                    errorEntries
+                };
+            }
+
+            // 若為「練習設定」模式或隨堂測驗第 2 題「看已接好電路選積木題」，檢查學生選擇的程式積木、腳位與電位值
             if (state.quiz.blockQuiz.isBlockStage) {
                 const bq = state.quiz.blockQuiz;
                 const typeNames = {
@@ -6670,17 +7436,28 @@
          * 8. 左區 & 中區 TinkerCAD 插畫風格 Canvas 渲染引擎
          ******************************************************************/
         function masterLoop() {
-            const nowMs = performance.now();
-            state.plugAnimProgress += (state.plugTarget - state.plugAnimProgress) * 0.18;
-            state.scenario.animTick += 0.04;
-            updatePirSimulationState(nowMs);
-            updateMotorSimulationState(nowMs);
-            updateSoilSimulationState(nowMs);
+            try {
+                const nowMs = performance.now();
+                state.plugAnimProgress += (state.plugTarget - state.plugAnimProgress) * 0.18;
+                state.scenario.animTick += 0.04;
+                try { updatePirSimulationState(nowMs); } catch (e) { console.error('PIR tick error:', e); }
+                try { updateMotorSimulationState(nowMs); } catch (e) { console.error('Motor tick error:', e); }
+                try { updateSoilSimulationState(nowMs); } catch (e) { console.error('Soil tick error:', e); }
 
-            renderMainSimCanvas();
-            renderRightScenarioCanvas();
+                try { renderMainSimCanvas(); } catch (e) { console.error('renderMainSimCanvas error:', e); }
+                try { renderRightScenarioCanvas(); } catch (e) { console.error('renderRightScenarioCanvas error:', e); }
 
-            requestAnimationFrame(masterLoop);
+                // 若練習應用過關畫面開啟中，即時將右側互動情境動畫鏡射到過關畫面的動態畫布
+                const rewardMirror = document.getElementById('starRewardScenarioMirror');
+                const rewardOverlay = document.getElementById('starRewardOverlay');
+                if (rewardMirror && rewardOverlay && !rewardOverlay.classList.contains('hidden')) {
+                    const mCtx = rewardMirror.getContext('2d');
+                    mCtx.clearRect(0, 0, rewardMirror.width, rewardMirror.height);
+                    mCtx.drawImage(scenarioCanvas, 0, 0, rewardMirror.width, rewardMirror.height);
+                }
+            } finally {
+                requestAnimationFrame(masterLoop);
+            }
         }
 
         function renderMainSimCanvas() {
@@ -7738,13 +8515,169 @@
             ctx.restore();
         }
 
-        // 繪製中區選定的 GVS 模組插畫 (含數位/類比單顆LED、I2C LCD1602、捕鼠器組合題與新增組合題)
+        // 練習應用輔助：依單模組 ID 於指定槽位中心繪製該模組插畫
+        function drawSingleModuleById(subModId, cx, cy, isPoweredAndValid) {
+            ctx.save();
+            if (subModId === 'led_digital' || subModId === 'led_analog') {
+                const lit = isPoweredAndValid && (subModId === 'led_digital' ? state.scenario.ledOn : state.scenario.ledBrightness > 0);
+                drawSimpleLEDModuleIllustration(cx, cy - 6, lit);
+            } else if (subModId === 'servo_sg90') {
+                drawSG90Illustration(cx, cy - 4, isPoweredAndValid, 0.85);
+            } else if (subModId === 'ultrasonic') {
+                drawUltrasonicIllustration(cx, cy - 4, 0.72, isPoweredAndValid);
+            } else if (subModId === 'traffic_light') {
+                ctx.fillStyle = '#1e293b';
+                roundRect(ctx, cx - 22, cy - 52, 44, 102, 8);
+                ctx.fill();
+                const tl = state.scenario.trafficLights;
+                const colors = [
+                    { y: cy - 30, on: isPoweredAndValid && tl.R, fill: '#ef4444' },
+                    { y: cy - 2, on: isPoweredAndValid && tl.Y, fill: '#facc15' },
+                    { y: cy + 26, on: isPoweredAndValid && tl.G, fill: '#22c55e' }
+                ];
+                colors.forEach(c => {
+                    ctx.fillStyle = c.on ? c.fill : '#334155';
+                    ctx.beginPath();
+                    ctx.arc(cx, c.y, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            } else if (subModId === 'rgb_led') {
+                ctx.fillStyle = '#0f172a';
+                roundRect(ctx, cx - 28, cy - 32, 56, 64, 8);
+                ctx.fill();
+                const r = Math.round((state.scenario.rgb.r / 1023) * 255);
+                const g = Math.round((state.scenario.rgb.g / 1023) * 255);
+                const b = Math.round((state.scenario.rgb.b / 1023) * 255);
+                ctx.fillStyle = isPoweredAndValid ? `rgb(${r},${g},${b})` : '#cbd5e1';
+                ctx.beginPath();
+                ctx.arc(cx, cy - 4, 16, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (subModId === 'pir_sensor') {
+                drawPIRSensorIllustration(cx, cy - 6, 0.85);
+            } else if (subModId === 'line_tracker') {
+                ctx.fillStyle = '#1d4ed8';
+                roundRect(ctx, cx - 32, cy - 34, 64, 68, 6);
+                ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(cx - 12, cy - 10, 8, 0, Math.PI * 2);
+                ctx.arc(cx + 12, cy - 10, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '900 10px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('TCRT5000', cx, cy + 20);
+            } else if (subModId === 'button_module') {
+                drawButtonModuleIllustration(cx, cy - 6, isPoweredAndValid && state.scenario.buttonPressed);
+            } else if (subModId === 'dht11_module') {
+                drawDHT11Illustration(cx, cy - 6, 0.88);
+            } else if (subModId === 'relay_module') {
+                drawRelayWithPlugAndFan(cx, cy - 6, isPoweredAndValid && (state.scenario.relayClosed || state.scenario.dhtTemp > 30), 0.76);
+            } else if (subModId === 'lcd1602_i2c') {
+                ctx.translate(cx, cy - 4);
+                ctx.scale(0.62, 0.62);
+                drawLCD1602Illustration(0, 0, isPoweredAndValid);
+            } else if (subModId === 'max7219_matrix') {
+                ctx.translate(cx, cy - 4);
+                ctx.scale(0.56, 0.56);
+                drawMAX7219Illustration(0, 0, isPoweredAndValid);
+            } else if (subModId === 'l9110s_motor') {
+                ctx.translate(cx, cy - 6);
+                ctx.scale(0.6, 0.6);
+                drawL9110SMotorIllustration(0, 0, isPoweredAndValid);
+            } else if (subModId === 'soil_moisture') {
+                ctx.translate(cx, cy - 4);
+                ctx.scale(0.76, 0.76);
+                drawSoilMoistureModuleIllustration(0, 0, isPoweredAndValid);
+            } else if (subModId === 'ws2812_ring') {
+                ctx.translate(cx, cy - 4);
+                ctx.scale(0.68, 0.68);
+                drawWS2812RingIllustration(0, 0, isPoweredAndValid);
+            }
+            ctx.restore();
+        }
+
+        // 繪製中區選定的 GVS 模組插畫 (含數位/類比單顆LED、I2C LCD1602、捕鼠器組合題與練習應用雙問號槽)
         function drawSelectedGVSModule(cx, cy) {
             const mod = MODULES_DB[state.currentModuleIndex];
+            const isPoweredAndValid = state.isPluggedIn && state.circuitValid;
+
+            if (isAppBuilderActive()) {
+                ctx.save();
+                const slots = getAppSlotGeometry();
+                slots.forEach((sc, idx) => {
+                    const chosenId = state.appBuilder.slotModules[idx];
+                    const x0 = sc.cx - sc.w / 2;
+                    const y0 = sc.cy - sc.h / 2;
+
+                    if (!chosenId) {
+                        // 未選擇模組：灰底白問號、虛線圓角矩形外框
+                        ctx.save();
+                        ctx.fillStyle = '#94a3b8';
+                        ctx.strokeStyle = '#475569';
+                        ctx.lineWidth = 3;
+                        ctx.setLineDash([9, 6]);
+                        roundRect(ctx, x0, y0, sc.w, sc.h, 16);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = '900 72px "Noto Sans TC", sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('?', sc.cx, sc.cy + 14);
+                        ctx.textBaseline = 'alphabetic';
+                        ctx.restore();
+                    } else {
+                        // 已選擇模組：白底實線圓角卡片 + 該模組真實插畫
+                        ctx.fillStyle = '#ffffff';
+                        ctx.strokeStyle = '#94a3b8';
+                        ctx.lineWidth = 2.2;
+                        roundRect(ctx, x0, y0, sc.w, sc.h, 16);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        drawSingleModuleById(chosenId, sc.cx, sc.cy + 14, isPoweredAndValid);
+                    }
+                });
+
+                // 繪製兩槽底部 GVS 排針接點
+                state.moduleTerminals.forEach(term => {
+                    const isHovered = state.hoveredTerminal && state.hoveredTerminal.id === term.id;
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = '900 10.5px "Noto Sans TC"';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(term.label.split(' ')[0], term.x, term.y - 13);
+
+                    let termBgColor = '#facc15';
+                    if (term.type === 'G') termBgColor = '#1e293b';
+                    else if (term.type === 'V' || term.type === 'V5' || term.type === 'V_OR_V5') termBgColor = '#ef4444';
+                    else if (term.type === 'S_UNUSED_A0') termBgColor = '#3b82f6';
+                    else if (term.type === 'S_UNUSED_B') termBgColor = '#64748b';
+                    else if (term.wireColor) termBgColor = term.wireColor;
+
+                    ctx.fillStyle = termBgColor;
+                    ctx.strokeStyle = isHovered ? '#38bdf8' : '#0f172a';
+                    ctx.lineWidth = isHovered ? 3 : 1.5;
+                    roundRect(ctx, term.x - 9, term.y - 9, 18, 18, 4);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath();
+                    ctx.arc(term.x, term.y, 3.2, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.restore();
+                return;
+            }
+
             ctx.save();
 
             // 模組外框背板 (組合題加寬以舒展接點，MAX7219 往上加高避免上方串聯線遮住模組名稱)
-            const isWideCard = ['pir_sensor', 'relay_module', 'lcd1602_i2c', 'max7219_matrix', 'l9110s_motor', 'ws2812_ring', 'combo_dht11_relay', 'combo_ultra_servo', 'combo_button_led', 'combo_pir_servo'].includes(mod.id);
+            const isWideCard = ['pir_sensor', 'relay_module', 'lcd1602_i2c', 'max7219_matrix', 'l9110s_motor', 'ws2812_ring', 'combo_dht11_relay', 'combo_ultra_servo', 'combo_button_led', 'combo_pir_servo', 'combo_soil_lcd'].includes(mod.id);
             const cardW = mod.isCombo ? 336 : (isWideCard ? 295 : 205);
             const cardH = 210;
             const extraTop = mod.id === 'max7219_matrix' ? 34 : 0;
@@ -7761,8 +8694,6 @@
             ctx.font = '900 15px "Noto Sans TC"';
             ctx.textAlign = 'center';
             ctx.fillText(mod.name.replace(/^\d+\.\s*/, ''), cx, cy - 82 - (extraTop ? 28 : 0));
-
-            const isPoweredAndValid = state.isPluggedIn && state.circuitValid;
 
             if (mod.id === 'led_digital' || mod.id === 'led_analog') {
                 // 單色 LED 模組板 (支援數位開關與類比調光兩關)
@@ -9808,7 +10739,158 @@
             } else if (modId === 'ws2812_ring') {
                 // 情境 16：WS2812 5050 RGB 燈環（初始化燈珠數量 1~8 動態控制 + 彩虹漸變／呼吸燈／跑馬流水／全亮白光）
                 renderWS2812RingScenario(W, H, active);
+
+            } else if (modId === 'combo_soil_lcd') {
+                // 情境 21：護花使者（土壤溼度檢測 + LCD1602 即時顯示濕度與澆水紀錄）
+                renderFlowerGuardianScenario(W, H, active);
             }
+        }
+
+        // ========= 情境 21 繪圖：護花使者（透明花盆剖面 + 16x2 濕度與澆水紀錄 LCD） =========
+        function renderFlowerGuardianScenario(W, H, active) {
+            const moist = Math.max(0, Math.min(1023, Math.round(state.scenario.soilMoisture ?? 320)));
+            const moistRatio = moist / 1023;
+            const waterCnt = Math.round(state.scenario.soilWaterCount ?? 0);
+            const watering = Boolean(state.scenario.soilWatering);
+            const statusWord = moist < 300 ? 'DRY!' : (moist > 750 ? 'WET ' : 'OK  ');
+
+            const bgGrad = sCtx.createLinearGradient(0, 0, 0, H);
+            bgGrad.addColorStop(0, '#0f172a');
+            bgGrad.addColorStop(1, '#1e293b');
+            sCtx.fillStyle = bgGrad;
+            sCtx.fillRect(0, 0, W, H);
+            sCtx.fillStyle = '#334155';
+            sCtx.fillRect(0, H - 46, W, 46);
+
+            // 左側：花盆與透明土壤剖面
+            const potCx = 112;
+            const potTopY = 144;
+            const potBotY = H - 44;
+            const droop = moist < 260 ? 12 : 0;
+
+            sCtx.strokeStyle = '#22c55e';
+            sCtx.lineWidth = 6;
+            sCtx.lineCap = 'round';
+            sCtx.beginPath();
+            sCtx.moveTo(potCx, potTopY + 2);
+            sCtx.quadraticCurveTo(potCx - 4, potTopY - 38, potCx + droop * 0.5, potTopY - 72 + droop);
+            sCtx.stroke();
+
+            sCtx.fillStyle = moist < 260 ? '#84cc16' : '#22c55e';
+            sCtx.beginPath();
+            sCtx.ellipse(potCx - 22, potTopY - 32 + droop * 0.4, 20, 9, -0.45, 0, Math.PI * 2);
+            sCtx.fill();
+            sCtx.beginPath();
+            sCtx.ellipse(potCx + 22, potTopY - 40 + droop * 0.5, 20, 9, 0.45, 0, Math.PI * 2);
+            sCtx.fill();
+
+            const flX = potCx + droop * 0.5;
+            const flY = potTopY - 76 + droop;
+            for (let k = 0; k < 5; k++) {
+                const a = (k / 5) * Math.PI * 2 + state.scenario.animTick * 0.01;
+                sCtx.fillStyle = moist < 260 ? '#fbbf24' : '#fb7185';
+                sCtx.beginPath();
+                sCtx.arc(flX + Math.cos(a) * 10, flY + Math.sin(a) * 10, 7, 0, Math.PI * 2);
+                sCtx.fill();
+            }
+            sCtx.fillStyle = '#fef08a';
+            sCtx.beginPath();
+            sCtx.arc(flX, flY, 6, 0, Math.PI * 2);
+            sCtx.fill();
+
+            if (watering && active) {
+                sCtx.fillStyle = '#38bdf8';
+                for (let d = 0; d < 7; d++) {
+                    const dx = potCx - 28 + d * 9;
+                    const dy = potTopY - 48 + ((state.scenario.animTick * 6 + d * 19) % 52);
+                    sCtx.beginPath();
+                    sCtx.ellipse(dx, dy, 2.5, 5, 0.15, 0, Math.PI * 2);
+                    sCtx.fill();
+                }
+            }
+
+            sCtx.fillStyle = '#c2410c';
+            roundRect(sCtx, potCx - 64, potTopY - 8, 128, 16, 5);
+            sCtx.fill();
+            sCtx.beginPath();
+            sCtx.moveTo(potCx - 56, potTopY + 8);
+            sCtx.lineTo(potCx + 56, potTopY + 8);
+            sCtx.lineTo(potCx + 42, potBotY);
+            sCtx.lineTo(potCx - 42, potBotY);
+            sCtx.closePath();
+            sCtx.fillStyle = '#9a3412';
+            sCtx.fill();
+
+            sCtx.save();
+            sCtx.beginPath();
+            sCtx.moveTo(potCx - 48, potTopY + 12);
+            sCtx.lineTo(potCx + 48, potTopY + 12);
+            sCtx.lineTo(potCx + 36, potBotY - 5);
+            sCtx.lineTo(potCx - 36, potBotY - 5);
+            sCtx.closePath();
+            sCtx.clip();
+
+            const soilDark = Math.round(115 - moistRatio * 55);
+            sCtx.fillStyle = `rgb(${soilDark + 22}, ${soilDark - 10}, ${soilDark - 28})`;
+            sCtx.fillRect(potCx - 55, potTopY + 10, 110, potBotY - potTopY);
+
+            const waterTopY = (potBotY - 6) - moistRatio * (potBotY - potTopY - 22);
+            sCtx.fillStyle = 'rgba(56, 189, 248, 0.42)';
+            sCtx.beginPath();
+            sCtx.moveTo(potCx - 55, potBotY);
+            for (let wx = potCx - 55; wx <= potCx + 55; wx += 8) {
+                const wave = Math.sin(wx * 0.12 + state.scenario.animTick * 0.08) * 2.5;
+                sCtx.lineTo(wx, waterTopY + wave);
+            }
+            sCtx.lineTo(potCx + 55, potBotY);
+            sCtx.closePath();
+            sCtx.fill();
+
+            sCtx.fillStyle = '#facc15';
+            sCtx.fillRect(potCx + 16, potTopY + 12, 4, 56);
+            sCtx.fillRect(potCx + 24, potTopY + 12, 4, 56);
+            sCtx.restore();
+
+            // 右側：16x2 LCD 螢幕
+            const lcdX = 204;
+            const lcdY = 78;
+            const lcdW = 198;
+            const lcdH = 122;
+            sCtx.fillStyle = '#15803d';
+            sCtx.strokeStyle = '#052e16';
+            sCtx.lineWidth = 2.5;
+            roundRect(sCtx, lcdX, lcdY, lcdW, lcdH, 10);
+            sCtx.fill();
+            sCtx.stroke();
+
+            sCtx.fillStyle = '#0f172a';
+            roundRect(sCtx, lcdX + 10, lcdY + 18, lcdW - 20, lcdH - 36, 6);
+            sCtx.fill();
+
+            const blOn = active && state.scenario.lcdBacklight;
+            sCtx.fillStyle = !active ? '#1e293b' : (blOn ? '#0284c7' : '#164e63');
+            roundRect(sCtx, lcdX + 16, lcdY + 24, lcdW - 32, lcdH - 48, 4);
+            sCtx.fill();
+
+            sCtx.fillStyle = active ? (blOn ? '#f0f9ff' : '#94a3b8') : '#475569';
+            sCtx.font = '900 13px monospace';
+            sCtx.textAlign = 'left';
+            if (active) {
+                const line1 = `Soil:${String(moist).padStart(4, ' ')} ${statusWord}`;
+                const line2 = `Water Log:${String(waterCnt).padStart(3, ' ')}`;
+                sCtx.fillText(line1, lcdX + 24, lcdY + 54);
+                sCtx.fillText(line2, lcdX + 24, lcdY + 82);
+            } else {
+                sCtx.fillText('LCD1602 STANDBY', lcdX + 24, lcdY + 66);
+            }
+
+            sCtx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+            roundRect(sCtx, 12, 10, W - 24, 30, 10);
+            sCtx.fill();
+            sCtx.fillStyle = '#7dd3fc';
+            sCtx.font = '900 13px "Noto Sans TC"';
+            sCtx.textAlign = 'center';
+            sCtx.fillText('🌱 護花使者：即時監測土壤濕度 ＆ LCD 澆水紀錄', W / 2, 30);
         }
 
         // ========= 情境 14 繪圖：L9110S 三種馬達配件 + 驅動器與馬達溫度計 =========
@@ -11082,7 +12164,6 @@
             const clean = seedStr.replace(/\D/g, '').padStart(4, '0');
             let seedNum = parseInt(clean, 10) || 2026;
 
-            // 將題庫拆分為「單一基礎題」與「雙模組組合題」
             const singlePool = [];
             const comboPool = [];
             MODULES_DB.forEach((m, idx) => {
@@ -11091,47 +12172,82 @@
             });
 
             const picked = [];
-            // 第 1、2 題從基礎題抽出
-            for (let i = 0; i < 2; i++) {
-                seedNum = (seedNum * 9301 + 49297) % 233280;
-                const idx = seedNum % singlePool.length;
-                picked.push(singlePool[idx]);
-                singlePool.splice(idx, 1);
-            }
-            // 第 3 題必定從組合題抽出
+            // 第 1 關（20分）：1 題單模組接線
             seedNum = (seedNum * 9301 + 49297) % 233280;
-            const comboIdx = seedNum % comboPool.length;
-            picked.push(comboPool[comboIdx]);
+            const wireIdx = singlePool[seedNum % singlePool.length];
+            picked.push(wireIdx);
 
-            // 第 4 題：「看已接好模組選積木、腳位與電位值」題 (從具有明確腳位與電位/數值的模組中抽出，且盡量不與前2題重複)
+            // 第 2 關（20分）：1 題看接線選積木設定（不提供氣泡提示）
             const blockQuizEligibleIds = ['led_digital', 'led_analog', 'servo_sg90', 'relay_module', 'lcd1602_i2c', 'max7219_matrix', 'l9110s_motor', 'soil_moisture', 'ws2812_ring'];
             let blockPool = MODULES_DB
                 .map((m, idx) => ({ id: m.id, idx }))
-                .filter(item => blockQuizEligibleIds.includes(item.id) && !picked.includes(item.idx))
+                .filter(item => blockQuizEligibleIds.includes(item.id) && item.idx !== wireIdx)
                 .map(item => item.idx);
-            if (blockPool.length === 0) {
-                blockPool = [0, 1, 2, 10, 11];
-            }
+            if (blockPool.length === 0) blockPool = [0, 1, 2, 10, 11];
             seedNum = (seedNum * 9301 + 49297) % 233280;
             picked.push(blockPool[seedNum % blockPool.length]);
 
+            // 第 3 關（20分）：1 題雙模組「練習應用」（含護花使者，5 題抽 1）
+            seedNum = (seedNum * 9301 + 49297) % 233280;
+            picked.push(comboPool[seedNum % comboPool.length]);
+
+            // 第 4 關（40分）：5 題模組概念快問快答（佔位索引 -1）
+            picked.push(-1);
+
             return picked;
+        }
+
+        function getQuickQaQuestionsFromSeed(seedStr) {
+            const clean = String(seedStr || '2026').replace(/\D/g, '').padStart(4, '0');
+            let seedNum = (parseInt(clean, 10) || 2026) * 17 + 131;
+            const pool = MODULES_DB
+                .filter(m => MODULE_LEARNING_DB[m.id] && MODULE_LEARNING_DB[m.id].quiz)
+                .map(m => ({
+                    modId: m.id,
+                    modName: m.name.replace(/^\d+\.\s*/, ''),
+                    ...MODULE_LEARNING_DB[m.id].quiz
+                }));
+            const chosen = [];
+            for (let i = 0; i < 5 && pool.length > 0; i++) {
+                seedNum = (seedNum * 9301 + 49297) % 233280;
+                const pickIdx = seedNum % pool.length;
+                const item = pool.splice(pickIdx, 1)[0];
+                // 依種子碼確定性打散選項順序，讓全班選項順序一致且不固定在 A
+                const indexedOpts = item.options.map((text, origIdx) => ({ text, isCorrect: origIdx === item.answer }));
+                for (let k = indexedOpts.length - 1; k > 0; k--) {
+                    seedNum = (seedNum * 9301 + 49297) % 233280;
+                    const j = seedNum % (k + 1);
+                    const tmp = indexedOpts[k];
+                    indexedOpts[k] = indexedOpts[j];
+                    indexedOpts[j] = tmp;
+                }
+                chosen.push({
+                    modId: item.modId,
+                    modName: item.modName,
+                    q: item.q,
+                    options: indexedOpts.map(o => o.text),
+                    answer: indexedOpts.findIndex(o => o.isCorrect),
+                    explain: item.explain
+                });
+            }
+            return chosen;
         }
 
         function previewQuizModulesFromSeed(val) {
             const indices = getModulesFrom4DigitSeed(val || '0000');
             const listEl = document.getElementById('seedPreviewList');
-            listEl.innerHTML = indices.map((mIdx, i) => {
-                const label = i === 3
-                    ? `[看接線選積木] ${MODULES_DB[mIdx].name.replace(/^\d+\.\s*/, '')}`
-                    : MODULES_DB[mIdx].name;
-                return `
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs font-black">${i + 1}</span>
-                        <span>${label}</span>
-                    </div>
-                `;
-            }).join('');
+            const labels = [
+                `[接線 20分] ${MODULES_DB[indices[0]].name.replace(/^\d+\.\s*/, '')}`,
+                `[設定 20分・無提示] ${MODULES_DB[indices[1]].name.replace(/^\d+\.\s*/, '')}`,
+                `[應用 20分・雙模組] ${MODULES_DB[indices[2]].name.replace(/^\d+\.\s*/, '')}`,
+                `[快問快答 40分] 5 題模組觀念單選（每題 8 分）`
+            ];
+            listEl.innerHTML = labels.map((label, i) => `
+                <div class="flex items-center gap-2.5">
+                    <span class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs font-black">${i + 1}</span>
+                    <span>${label}</span>
+                </div>
+            `).join('');
         }
 
         function openQuizSetupModal() {
@@ -11151,6 +12267,13 @@
             state.quiz.stageCompleted = [false, false, false, false];
             state.quiz.stageMistakes = [0, 0, 0, 0];
             state.quiz.totalScore = 0;
+            state.quiz.quickQa = {
+                questions: getQuickQaQuestionsFromSeed(rawSeed),
+                currentIdx: 0,
+                answers: [],
+                correctCount: 0,
+                finished: false
+            };
 
             closeQuizSetupModal();
             switchMode('quiz');
@@ -11161,35 +12284,48 @@
             state.mode = targetMode;
             const btnP = document.getElementById('btnPracticeMode');
             const btnB = document.getElementById('btnBlockPracticeMode');
+            const btnA = document.getElementById('btnAppPracticeMode');
             const btnQ = document.getElementById('btnQuizMode');
             const selectorWrap = document.getElementById('moduleSelectorWrap');
             if (selectorWrap) selectorWrap.classList.add('hidden');
             const quizBar = document.getElementById('quizProgressBar');
+            const qaPanel = document.getElementById('quizQuickQaPanel');
+            if (qaPanel) qaPanel.classList.add('hidden');
 
-            const inactiveClass = 'px-4 py-2 rounded-lg text-sm md:text-base font-black transition-all text-slate-300 hover:text-white';
+            const inactiveClass = 'px-3.5 py-2 rounded-lg text-sm md:text-base font-black transition-all text-slate-300 hover:text-white';
+            if (btnP) btnP.className = inactiveClass;
+            if (btnB) btnB.className = inactiveClass;
+            if (btnA) btnA.className = inactiveClass;
+            if (btnQ) btnQ.className = inactiveClass;
 
             if (targetMode === 'practice') {
-                btnP.className = 'px-4 py-2 rounded-lg text-sm md:text-base font-black transition-all bg-sky-500 text-white shadow';
-                btnB.className = inactiveClass;
-                btnQ.className = inactiveClass;
-                if (selectorWrap) selectorWrap.classList.add('hidden');
-                quizBar.classList.add('hidden');
+                if (btnP) btnP.className = 'px-3.5 py-2 rounded-lg text-sm md:text-base font-black transition-all bg-sky-500 text-white shadow';
+                if (quizBar) quizBar.classList.add('hidden');
+                if (MODULES_DB[state.currentModuleIndex] && MODULES_DB[state.currentModuleIndex].isCombo) {
+                    state.currentModuleIndex = 0;
+                }
                 refreshModuleSelectOptions();
                 selectModule(state.currentModuleIndex, null, false);
             } else if (targetMode === 'block_practice') {
-                btnP.className = inactiveClass;
-                btnB.className = 'px-4 py-2 rounded-lg text-sm md:text-base font-black transition-all bg-emerald-500 text-slate-950 shadow';
-                btnQ.className = inactiveClass;
-                if (selectorWrap) selectorWrap.classList.add('hidden');
-                quizBar.classList.add('hidden');
+                if (btnB) btnB.className = 'px-3.5 py-2 rounded-lg text-sm md:text-base font-black transition-all bg-emerald-500 text-slate-950 shadow';
+                if (quizBar) quizBar.classList.add('hidden');
+                if (MODULES_DB[state.currentModuleIndex] && MODULES_DB[state.currentModuleIndex].isCombo) {
+                    state.currentModuleIndex = 0;
+                }
                 refreshModuleSelectOptions();
                 selectModule(state.currentModuleIndex, null, true);
+            } else if (targetMode === 'app_practice') {
+                if (btnA) btnA.className = 'px-3.5 py-2 rounded-lg text-sm md:text-base font-black transition-all bg-gradient-to-r from-fuchsia-500 to-indigo-500 text-white shadow';
+                if (quizBar) quizBar.classList.add('hidden');
+                if (!MODULES_DB[state.currentModuleIndex] || !MODULES_DB[state.currentModuleIndex].isCombo) {
+                    const firstComboIdx = MODULES_DB.findIndex(m => m.isCombo);
+                    state.currentModuleIndex = firstComboIdx >= 0 ? firstComboIdx : 0;
+                }
+                refreshModuleSelectOptions();
+                selectModule(state.currentModuleIndex, null, false);
             } else {
-                btnP.className = inactiveClass;
-                btnB.className = inactiveClass;
-                btnQ.className = 'px-4 py-2 rounded-lg text-sm md:text-base font-black transition-all bg-amber-400 text-slate-950 shadow';
-                selectorWrap.classList.add('hidden');
-                quizBar.classList.remove('hidden');
+                if (btnQ) btnQ.className = 'px-3.5 py-2 rounded-lg text-sm md:text-base font-black transition-all bg-amber-400 text-slate-950 shadow';
+                if (quizBar) quizBar.classList.remove('hidden');
                 updateQuizProgressUI();
             }
             updateAchievementButtonUI();
@@ -11200,6 +12336,9 @@
             const homeWall = document.getElementById('homeMedalWall');
             if (workspace) workspace.classList.remove('hidden');
             if (homeWall) homeWall.classList.add('hidden');
+            resizeSimCanvas();
+            try { renderMainSimCanvas(); } catch (e) { }
+            try { renderRightScenarioCanvas(); } catch (e) { }
         }
 
         function showHomeDashboard() {
@@ -11217,13 +12356,129 @@
 
         function loadQuizStage(stageIdx) {
             state.quiz.currentStage = stageIdx;
+            const qaPanel = document.getElementById('quizQuickQaPanel');
+            document.getElementById('btnNextQuizStage').classList.add('hidden');
+
+            if (stageIdx === 3) {
+                // 第 4 關：5 題快問快答（滿分 40 分）
+                sound.stopCheerfulBGM();
+                clearBlockQuizChatBubbles();
+                positionAppSlotSelectors();
+                if (qaPanel) qaPanel.classList.remove('hidden');
+                renderQuizQuickQaStage();
+                updateQuizProgressUI();
+                return;
+            }
+
+            if (qaPanel) qaPanel.classList.add('hidden');
             const modIdx = state.quiz.selectedModuleIndices[stageIdx];
-            // 測驗模式下使用種子碼固定腳位，確保全班考題腳位也完全相同且來自白底黑字腳位
             const stageSeed = (parseInt(state.quiz.seed, 10) || 2026) * 10 + stageIdx;
-            const isBlockStage = stageIdx === 3;
+            const isBlockStage = stageIdx === 1; // 第 2 關為設定題（無氣泡提示）
             selectModule(modIdx, stageSeed, isBlockStage);
             updateQuizProgressUI();
-            document.getElementById('btnNextQuizStage').classList.add('hidden');
+        }
+
+        function renderQuizQuickQaStage() {
+            const qa = state.quiz.quickQa;
+            const progEl = document.getElementById('quizQaProgressLabel');
+            const modBadge = document.getElementById('quizQaModuleBadge');
+            const qText = document.getElementById('quizQaQuestionText');
+            const optWrap = document.getElementById('quizQaOptionsWrap');
+            const fbBox = document.getElementById('quizQaFeedbackBox');
+            const scoreEl = document.getElementById('quizQaScoreLive');
+            const nextBtn = document.getElementById('btnQuizQaNext');
+            if (!qa || !qa.questions.length || !qText || !optWrap) return;
+
+            if (scoreEl) scoreEl.textContent = `本關累計：${qa.correctCount * 8} / 40 分（答對 ${qa.correctCount} / ${qa.questions.length} 題）`;
+
+            if (qa.finished) {
+                if (progEl) progEl.textContent = '已完成全部 5 題！';
+                if (modBadge) modBadge.textContent = '🏆 隨堂測驗全部關卡作答完畢';
+                qText.textContent = `快問快答完成！您答對了 ${qa.correctCount} / 5 題，獲得 ${qa.correctCount * 8} / 40 分！`;
+                optWrap.innerHTML = `
+                    <div class="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-sm font-black space-y-2">
+                        <div>總成績已結算完成，請點擊右上角「📸 測驗成績單」檢視並下載／上傳成績！</div>
+                        <button onclick="openReportCardModal()" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow cursor-pointer">
+                            📸 立即開啟測驗成績單
+                        </button>
+                    </div>`;
+                if (fbBox) fbBox.classList.add('hidden');
+                if (nextBtn) nextBtn.classList.add('hidden');
+                return;
+            }
+
+            const cur = qa.questions[qa.currentIdx];
+            const answered = qa.answers[qa.currentIdx] !== undefined;
+            const chosenIdx = qa.answers[qa.currentIdx];
+            if (progEl) progEl.textContent = `第 ${qa.currentIdx + 1} / ${qa.questions.length} 題（每題 8 分）`;
+            if (modBadge) modBadge.textContent = `相關主題：${cur.modName}`;
+            qText.textContent = cur.q;
+
+            const letters = ['A', 'B', 'C'];
+            optWrap.innerHTML = cur.options.map((text, idx) => {
+                let cls = 'bg-slate-800/90 hover:bg-indigo-500/25 border-slate-700 hover:border-amber-400 text-slate-100';
+                if (answered) {
+                    if (idx === cur.answer) cls = 'bg-emerald-500/25 border-emerald-400 text-emerald-200';
+                    else if (idx === chosenIdx) cls = 'bg-rose-500/25 border-rose-400 text-rose-200';
+                    else cls = 'bg-slate-900/60 border-slate-800 text-slate-500';
+                }
+                return `
+                    <button type="button" ${answered ? 'disabled' : ''} onclick="answerQuizQuickQa(${idx})"
+                        class="w-full text-left px-4 py-3 rounded-xl border-2 font-bold text-sm md:text-base transition flex items-start gap-3 ${answered ? 'cursor-default' : 'cursor-pointer'} ${cls}">
+                        <span class="px-2 py-0.5 rounded bg-slate-950/60 text-amber-300 font-black shrink-0">${letters[idx] || idx + 1}</span>
+                        <span>${text}</span>
+                    </button>`;
+            }).join('');
+
+            if (fbBox) {
+                if (answered) {
+                    const isRight = chosenIdx === cur.answer;
+                    fbBox.className = isRight
+                        ? 'rounded-xl px-4 py-3 text-sm font-bold leading-relaxed bg-emerald-500/20 border border-emerald-400/50 text-emerald-200'
+                        : 'rounded-xl px-4 py-3 text-sm font-bold leading-relaxed bg-rose-500/20 border border-rose-400/50 text-rose-200';
+                    fbBox.textContent = `${isRight ? '✅ 答對（+8 分）！' : '❌ 答錯（+0 分）！'}解析：${cur.explain}`;
+                    fbBox.classList.remove('hidden');
+                } else {
+                    fbBox.classList.add('hidden');
+                }
+            }
+            if (nextBtn) {
+                nextBtn.classList.toggle('hidden', !answered);
+                nextBtn.textContent = qa.currentIdx < qa.questions.length - 1 ? '下一題 ➔' : '🏁 完成並結算成績';
+            }
+        }
+
+        function answerQuizQuickQa(choiceIdx) {
+            const qa = state.quiz.quickQa;
+            if (!qa || qa.finished || qa.answers[qa.currentIdx] !== undefined) return;
+            const cur = qa.questions[qa.currentIdx];
+            qa.answers[qa.currentIdx] = choiceIdx;
+            if (choiceIdx === cur.answer) {
+                qa.correctCount++;
+                sound.playTaskTick();
+            } else {
+                sound.playErrorBuzzer();
+            }
+            recalculateQuizScore();
+            updateQuizProgressUI();
+            renderQuizQuickQaStage();
+        }
+
+        function advanceQuizQuickQa() {
+            const qa = state.quiz.quickQa;
+            if (!qa || qa.finished) return;
+            if (qa.currentIdx < qa.questions.length - 1) {
+                qa.currentIdx++;
+            } else {
+                qa.finished = true;
+                state.quiz.stageCompleted[3] = true;
+                recalculateQuizScore();
+                updateQuizProgressUI();
+                if (state.schoolAuth && state.schoolAuth.verified) {
+                    uploadScoreToGasSheet({ isAutoSync: true });
+                }
+            }
+            renderQuizQuickQaStage();
         }
 
         function nextQuizStage() {
@@ -11232,29 +12487,25 @@
             }
         }
 
-        // 計算隨堂測驗三個分項成績（接線測驗 0~50、設定測驗 0~25、組合測驗 0~25）與總分 (0~100)
+        // 計算隨堂測驗四大分項成績：接線(20) + 設定(20) + 應用(20) + 5題快問快答(40) = 100分
         function getQuizScoreBreakdown() {
-            const maxPerStage = 25;
-            const calcStage = (idx) => {
+            const calc20 = (idx) => {
                 if (!state.quiz.stageCompleted[idx]) return 0;
-                return Math.max(10, maxPerStage - (state.quiz.stageMistakes[idx] || 0) * 5);
+                return Math.max(8, 20 - (state.quiz.stageMistakes[idx] || 0) * 4);
             };
-            const s0 = calcStage(0); // 第 1 題：基礎接線 (滿分 25)
-            const s1 = calcStage(1); // 第 2 題：基礎接線 (滿分 25)
-            const s2 = calcStage(2); // 第 3 題：雙模組組合接線 (滿分 25)
-            const s3 = calcStage(3); // 第 4 題：看接線選積木設定 (滿分 25)
-
-            const wireScore = s0 + s1;   // 接線測驗 (滿分 50)
-            const blockScore = s3;       // 設定測驗 (滿分 25)
-            const comboScore = s2;       // 組合測驗 (滿分 25)
-            const totalScore = Math.min(100, wireScore + blockScore + comboScore);
+            const wireScore = calc20(0);  // 第 1 關：接線 (滿分 20)
+            const blockScore = calc20(1); // 第 2 關：設定 (滿分 20，無氣泡提示)
+            const comboScore = calc20(2); // 第 3 關：應用 (滿分 20，選雙模組+接線+設定)
+            const qaScore = Math.min(40, (state.quiz.quickQa ? state.quiz.quickQa.correctCount : 0) * 8); // 第 4 關：5 題快問快答 (滿分 40)
+            const totalScore = Math.min(100, wireScore + blockScore + comboScore + qaScore);
 
             return {
                 wireScore,
                 blockScore,
                 comboScore,
+                qaScore,
                 totalScore,
-                stageScores: [s0, s1, s2, s3]
+                stageScores: [wireScore, blockScore, comboScore, qaScore]
             };
         }
 
@@ -11267,21 +12518,23 @@
         function updateQuizProgressUI() {
             const totalStages = state.quiz.selectedModuleIndices.length;
             document.getElementById('quizSeedDisplay').textContent = state.quiz.seed;
-            document.getElementById('quizStageText').textContent = `第 ${state.quiz.currentStage + 1} / ${totalStages} 題`;
+            document.getElementById('quizStageText').textContent = `第 ${state.quiz.currentStage + 1} / ${totalStages} 關`;
             document.getElementById('quizScoreDisplay').textContent = state.quiz.totalScore;
 
+            const stagePrefixes = ['[接線20]', '[設定20]', '[應用20]', '[快答40]'];
             const badgesEl = document.getElementById('quizStagesBadges');
             badgesEl.innerHTML = state.quiz.selectedModuleIndices.map((mIdx, idx) => {
                 const done = state.quiz.stageCompleted[idx];
                 const isCurr = idx === state.quiz.currentStage;
-                const rawShort = MODULES_DB[mIdx].name.split('.')[1] || MODULES_DB[mIdx].name;
-                const shortName = idx === 3 ? `[選積木]${rawShort}` : rawShort;
+                const shortName = idx === 3
+                    ? '5題快問快答'
+                    : (MODULES_DB[mIdx].name.split('.')[1] || MODULES_DB[mIdx].name).trim().slice(0, 7);
                 return `
-                    <button onclick="loadQuizStage(${idx})" class="px-3 py-1 rounded-lg text-sm font-black border transition ${done ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' :
+                    <button onclick="loadQuizStage(${idx})" class="px-3 py-1 rounded-lg text-xs md:text-sm font-black border transition ${done ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300' :
                         isCurr ? 'bg-amber-400 text-slate-950 border-amber-300 font-black' :
                             'bg-slate-800 border-slate-700 text-slate-300'
                     }">
-                        ${done ? '✅' : `題${idx + 1}`}: ${shortName}
+                        ${done ? '✅' : stagePrefixes[idx]} ${shortName}
                     </button>
                 `;
             }).join('');
@@ -11627,17 +12880,28 @@
         function getPracticeStarTotals() {
             let wireStars = 0;
             let blockStars = 0;
+            let appStars = 0;
+            let singleCount = 0;
+            let appCount = 0;
             MODULES_DB.forEach(m => {
-                const ws = Number(state.practiceStars[m.id] || 0);
-                const bs = Number(state.blockPracticeStars[m.id] || 0);
-                if (ws > 0) wireStars += ws;
-                else if (state.practiceCompletedIds.has(m.id)) wireStars += 3;
+                if (m.isCombo) {
+                    appCount++;
+                    const as = Number(state.appPracticeStars[m.id] || 0);
+                    if (as > 0) appStars += as;
+                    else if (state.appPracticeCompletedIds.has(m.id)) appStars += 6;
+                } else {
+                    singleCount++;
+                    const ws = Number(state.practiceStars[m.id] || 0);
+                    const bs = Number(state.blockPracticeStars[m.id] || 0);
+                    if (ws > 0) wireStars += ws;
+                    else if (state.practiceCompletedIds.has(m.id)) wireStars += 3;
 
-                if (bs > 0) blockStars += bs;
-                else if (state.blockPracticeCompletedIds.has(m.id)) blockStars += 3;
+                    if (bs > 0) blockStars += bs;
+                    else if (state.blockPracticeCompletedIds.has(m.id)) blockStars += 3;
+                }
             });
-            const totalStars = wireStars + blockStars;
-            const maxStars = MODULES_DB.length * 10; // 20關 × 5星 × 2模式 = 200
+            const totalStars = wireStars + blockStars + appStars;
+            const maxStars = singleCount * 10 + appCount * 10; // 16單模組×(接5+設5) + 5應用×10 = 210★
             const totalAttempts = Number(state.practiceStats.totalAttempts || 0);
             const cleared = Number(state.practiceStats.clearedSessions || 0);
             const firstTry = Number(state.practiceStats.firstTryClears || 0);
@@ -11645,10 +12909,12 @@
             return {
                 wireStars,
                 blockStars,
+                appStars,
                 totalStars,
                 maxStars,
-                wireDone: state.practiceCompletedIds.size,
-                blockDone: state.blockPracticeCompletedIds.size,
+                wireDone: MODULES_DB.filter(m => !m.isCombo && state.practiceCompletedIds.has(m.id)).length,
+                blockDone: MODULES_DB.filter(m => !m.isCombo && state.blockPracticeCompletedIds.has(m.id)).length,
+                appDone: MODULES_DB.filter(m => m.isCombo && state.appPracticeCompletedIds.has(m.id)).length,
                 totalAttempts,
                 firstTryRate
             };
@@ -11657,13 +12923,24 @@
         function serializePracticeStars() {
             const wParts = [];
             const bParts = [];
+            const aParts = [];
             MODULES_DB.forEach((m, idx) => {
-                const ws = Number(state.practiceStars[m.id] || 0);
-                const bs = Number(state.blockPracticeStars[m.id] || 0);
-                if (ws > 0) wParts.push(`${idx + 1}=${ws}`);
-                if (bs > 0) bParts.push(`${idx + 1}=${bs}`);
+                if (m.isCombo) {
+                    const as = Number(state.appPracticeStars[m.id] || 0);
+                    const slotPair = state.appPracticeSlotStars[m.id];
+                    if (Array.isArray(slotPair) && (slotPair[0] > 0 || slotPair[1] > 0)) {
+                        aParts.push(`${idx + 1}=${slotPair[0]}+${slotPair[1]}`);
+                    } else if (as > 0) {
+                        aParts.push(`${idx + 1}=${as}`);
+                    }
+                } else {
+                    const ws = Number(state.practiceStars[m.id] || 0);
+                    const bs = Number(state.blockPracticeStars[m.id] || 0);
+                    if (ws > 0) wParts.push(`${idx + 1}=${ws}`);
+                    if (bs > 0) bParts.push(`${idx + 1}=${bs}`);
+                }
             });
-            return `W:${wParts.join(',')}|B:${bParts.join(',')}`;
+            return `W:${wParts.join(',')}|B:${bParts.join(',')}|A:${aParts.join(',')}`;
         }
 
         function applySerializedPracticeStars(starDetailStr) {
@@ -11672,14 +12949,40 @@
             segments.forEach(seg => {
                 const isW = seg.startsWith('W:');
                 const isB = seg.startsWith('B:');
-                if (!isW && !isB) return;
+                const isA = seg.startsWith('A:');
+                if (!isW && !isB && !isA) return;
                 const pairs = seg.slice(2).split(',');
                 pairs.forEach(pair => {
                     const [lvlStr, starStr] = pair.split('=');
                     const idx = parseInt(lvlStr, 10) - 1;
+                    if (idx < 0 || idx >= MODULES_DB.length || !starStr) return;
+                    const modId = MODULES_DB[idx].id;
+
+                    if (isA) {
+                        let s0 = 0, s1 = 0, total = 0;
+                        if (starStr.includes('+')) {
+                            const parts = starStr.split('+');
+                            s0 = Math.max(0, Math.min(5, parseInt(parts[0], 10) || 0));
+                            s1 = Math.max(0, Math.min(5, parseInt(parts[1], 10) || 0));
+                            total = s0 + s1;
+                        } else {
+                            total = Math.max(0, Math.min(10, parseInt(starStr, 10) || 0));
+                            s0 = Math.ceil(total / 2);
+                            s1 = Math.floor(total / 2);
+                        }
+                        if (total >= 1) {
+                            state.appPracticeCompletedIds.add(modId);
+                            const prevBest = Number(state.appPracticeStars[modId] || 0);
+                            if (total >= prevBest) {
+                                state.appPracticeStars[modId] = total;
+                                state.appPracticeSlotStars[modId] = [s0, s1];
+                            }
+                        }
+                        return;
+                    }
+
                     const st = parseInt(starStr, 10);
-                    if (idx >= 0 && idx < MODULES_DB.length && st >= 1 && st <= 5) {
-                        const modId = MODULES_DB[idx].id;
+                    if (st >= 1 && st <= 5) {
                         if (isW) {
                             state.practiceCompletedIds.add(modId);
                             state.practiceStars[modId] = Math.max(Number(state.practiceStars[modId] || 0), st);
@@ -12192,10 +13495,15 @@
                     const status = state.quiz.stageCompleted[i]
                         ? `✅ ${quizBreakdown.stageScores[i]}分 (失誤 ${state.quiz.stageMistakes[i]} 次)`
                         : '⏳ 0分 (未完成)';
-                    const qLabel = i === 3
-                        ? `[看接線選積木] ${MODULES_DB[mIdx].name.replace(/^\d+\.\s*/, '')}`
-                        : MODULES_DB[mIdx].name;
-                    return `第 ${i + 1} 題：${qLabel} — ${status}`;
+                    let qLabel = '';
+                    if (i === 0) qLabel = `[接線 20分] ${MODULES_DB[mIdx].name.replace(/^\d+\.\s*/, '')}`;
+                    else if (i === 1) qLabel = `[設定 20分] ${MODULES_DB[mIdx].name.replace(/^\d+\.\s*/, '')}`;
+                    else if (i === 2) qLabel = `[應用 20分] ${MODULES_DB[mIdx].name.replace(/^\d+\.\s*/, '')}`;
+                    else qLabel = `[快問快答 40分] 5 題模組概念（答對 ${state.quiz.quickQa ? state.quiz.quickQa.correctCount : 0}/5 題）`;
+                    const stageStatus = i === 3
+                        ? (state.quiz.stageCompleted[3] ? `✅ ${quizBreakdown.qaScore}分` : `⏳ ${quizBreakdown.qaScore}分`)
+                        : status;
+                    return `第 ${i + 1} 關：${qLabel} — ${stageStatus}`;
                 });
                 let teacherComment = '';
                 if (finalScore >= 95) {
@@ -12242,11 +13550,11 @@
                 rCtx.stroke();
 
                 rCtx.fillStyle = '#7dd3fc';
-                rCtx.font = '900 15px "Noto Sans TC", sans-serif';
+                rCtx.font = '900 14px "Noto Sans TC", sans-serif';
                 rCtx.textAlign = 'left';
                 rCtx.fillText(
-                    `📊 分項成績：接線測驗 ${quizBreakdown.wireScore}/50 ｜ 設定測驗 ${quizBreakdown.blockScore}/25 ｜ 組合測驗 ${quizBreakdown.comboScore}/25`,
-                    64,
+                    `📊 分項：接線 ${quizBreakdown.wireScore}/20 ｜ 設定 ${quizBreakdown.blockScore}/20 ｜ 應用 ${quizBreakdown.comboScore}/20 ｜ 快問快答 ${quizBreakdown.qaScore}/40`,
+                    58,
                     371
                 );
 
@@ -12383,7 +13691,7 @@
             const gridStartX = 44;
             const gridStartY = 424;
             const colW = 286;
-            const rowH = 25.5;
+            const rowH = 24.5;
 
             MODULES_DB.forEach((m, idx) => {
                 const col = Math.floor(idx / rowsPerCol);
@@ -12391,18 +13699,39 @@
                 const gx = gridStartX + col * (colW + 10);
                 const gy = gridStartY + row * rowH;
 
-                const pair = getModuleStarPair(m.id);
-                const anyDone = pair.sumStars > 0;
-                const bothMastered = pair.sumStars >= 10;
+                let leftStar = 0;
+                let rightStar = 0;
+                let leftPrefix = '接';
+                let rightPrefix = '設';
+                if (m.isCombo) {
+                    leftPrefix = '一';
+                    rightPrefix = '二';
+                    const appTotal = Number(state.appPracticeStars[m.id] || 0);
+                    const slotPair = state.appPracticeSlotStars[m.id];
+                    if (Array.isArray(slotPair)) {
+                        leftStar = Number(slotPair[0] || 0);
+                        rightStar = Number(slotPair[1] || 0);
+                    } else if (appTotal > 0) {
+                        leftStar = Math.ceil(appTotal / 2);
+                        rightStar = Math.floor(appTotal / 2);
+                    }
+                } else {
+                    const pair = getModuleStarPair(m.id);
+                    leftStar = pair.wStar;
+                    rightStar = pair.bStar;
+                }
+                const sumStars = leftStar + rightStar;
+                const anyDone = sumStars > 0;
+                const bothMastered = sumStars >= 10;
 
                 rCtx.fillStyle = bothMastered
                     ? 'rgba(245, 158, 11, 0.22)'
-                    : ((pair.wStar > 0 && pair.bStar > 0)
+                    : ((leftStar > 0 && rightStar > 0)
                         ? 'rgba(16, 185, 129, 0.20)'
                         : (anyDone ? 'rgba(56, 189, 248, 0.15)' : 'rgba(30, 41, 59, 0.72)'));
                 rCtx.strokeStyle = bothMastered
                     ? 'rgba(250, 204, 21, 0.75)'
-                    : ((pair.wStar > 0 && pair.bStar > 0)
+                    : ((leftStar > 0 && rightStar > 0)
                         ? 'rgba(52, 211, 153, 0.6)'
                         : (anyDone ? 'rgba(56, 189, 248, 0.4)' : 'rgba(100, 116, 139, 0.32)'));
                 rCtx.lineWidth = 1.2;
@@ -12425,10 +13754,10 @@
                 const getStarColor = (st) => st >= 5 ? '#fde047' : (st >= 3 ? '#4ade80' : (st > 0 ? '#38bdf8' : '#64748b'));
                 rCtx.font = '900 11.5px "Noto Sans TC", sans-serif';
                 rCtx.textAlign = 'right';
-                rCtx.fillStyle = getStarColor(pair.wStar);
-                rCtx.fillText(pair.wStar > 0 ? `接★${pair.wStar}` : '接⬜', gx + colW - 50, gy + 16);
-                rCtx.fillStyle = getStarColor(pair.bStar);
-                rCtx.fillText(pair.bStar > 0 ? `設★${pair.bStar}` : '設⬜', gx + colW - 6, gy + 16);
+                rCtx.fillStyle = getStarColor(leftStar);
+                rCtx.fillText(leftStar > 0 ? `${leftPrefix}★${leftStar}` : `${leftPrefix}⬜`, gx + colW - 50, gy + 16);
+                rCtx.fillStyle = getStarColor(rightStar);
+                rCtx.fillText(rightStar > 0 ? `${rightPrefix}★${rightStar}` : `${rightPrefix}⬜`, gx + colW - 6, gy + 16);
             });
 
             // 5. 下半區右側：創客星力值與頭銜大印章 (x = 638, y = 430, w = 138, h = 240)
@@ -12548,6 +13877,7 @@
                 quizWire: isQuizSubmission ? qb.wireScore : null,
                 quizBlock: isQuizSubmission ? qb.blockScore : null,
                 quizCombo: isQuizSubmission ? qb.comboScore : null,
+                quizQa: isQuizSubmission ? qb.qaScore : null,
                 quizTotal: isQuizSubmission ? qb.totalScore : null
             };
 
