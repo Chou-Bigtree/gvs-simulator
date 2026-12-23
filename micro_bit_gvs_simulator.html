@@ -2082,23 +2082,23 @@
             /*__MEDAL_SLOT__*/
         };
 
-        // 原始高畫質勳章檔案。頁面開啟時優先使用這些相對路徑，若檔案未隨 HTML 一起部署則回退至內嵌資料或瀏覽器替代圖示。
+        // 320x320 透明去背 WebP 模組勳章檔案。頁面開啟時優先使用這些相對路徑（載入快速），若檔案未隨 HTML 一起部署則回退至內嵌資料或瀏覽器替代圖示。
         const MEDAL_HIGH_RES_PATHS = {
-            ultrasonic: '模組勳章/信號輸入模組/超音波距離感測模組.png',
-            pir_sensor: '模組勳章/信號輸入模組/PIR 人體紅外線感測模組.png',
-            line_tracker: '模組勳章/信號輸入模組/紅外線循線感測模組.png',
-            button_module: '模組勳章/信號輸入模組/單顆按鈕模組.png',
-            dht11_module: '模組勳章/信號輸入模組/DHT11溫溼度感測模組.png',
-            soil_moisture: '模組勳章/信號輸入模組/土壤濕度檢測模組.png',
-            single_led: '模組勳章/信號輸出模組/單顆LED燈模組.png',
-            traffic_light: '模組勳章/信號輸出模組/紅綠燈模組.png',
-            rgb_led: '模組勳章/信號輸出模組/RGB 全彩LED燈模組.png',
-            relay_module: '模組勳章/信號輸出模組/繼電器模組.png',
-            lcd1602_i2c: '模組勳章/信號輸出模組/LCD 1602 液晶顯示模組.png',
-            max7219_matrix: '模組勳章/信號輸出模組/8x8 Matrix 點矩陣模組.png',
-            ws2812_ring: '模組勳章/信號輸出模組/WS2812 5050 RGB 燈環模組.png',
-            servo_sg90: '模組勳章/物理運動模組/SG90 伺服馬達.png',
-            l9110s_motor: '模組勳章/物理運動模組/L9110s 直流馬達驅動模組.png'
+            ultrasonic: '模組勳章/信號輸入模組/超音波距離感測模組.webp',
+            pir_sensor: '模組勳章/信號輸入模組/PIR 人體紅外線感測模組.webp',
+            line_tracker: '模組勳章/信號輸入模組/紅外線循線感測模組.webp',
+            button_module: '模組勳章/信號輸入模組/單顆按鈕模組.webp',
+            dht11_module: '模組勳章/信號輸入模組/DHT11溫溼度感測模組.webp',
+            soil_moisture: '模組勳章/信號輸入模組/土壤濕度檢測模組.webp',
+            single_led: '模組勳章/信號輸出模組/單顆LED燈模組.webp',
+            traffic_light: '模組勳章/信號輸出模組/紅綠燈模組.webp',
+            rgb_led: '模組勳章/信號輸出模組/RGB 全彩LED燈模組.webp',
+            relay_module: '模組勳章/信號輸出模組/繼電器模組.webp',
+            lcd1602_i2c: '模組勳章/信號輸出模組/LCD 1602 液晶顯示模組.webp',
+            max7219_matrix: '模組勳章/信號輸出模組/8x8 Matrix 點矩陣模組.webp',
+            ws2812_ring: '模組勳章/信號輸出模組/WS2812 5050 RGB 燈環模組.webp',
+            servo_sg90: '模組勳章/物理運動模組/SG90 伺服馬達.webp',
+            l9110s_motor: '模組勳章/物理運動模組/L9110s 直流馬達驅動模組.webp'
         };
 
         const MEDAL_IMAGE_CACHE = {};
@@ -2146,20 +2146,20 @@
         // 難度依接線數量、擴展積木、特殊腳位與供電條件分為 1～5 級。
         const MEDAL_DIFFICULTY = {
             button_module: 1,
-            single_led: 2,
-            pir_sensor: 2,
+            single_led: 1,
+            pir_sensor: 3,
             line_tracker: 2,
-            traffic_light: 3,
+            traffic_light: 2,
             ultrasonic: 3,
             dht11_module: 3,
             soil_moisture: 2,
-            servo_sg90: 3,
-            relay_module: 3,
-            rgb_led: 3,
+            servo_sg90: 2,
+            relay_module: 4,
+            rgb_led: 2,
             lcd1602_i2c: 4,
             l9110s_motor: 5,
             max7219_matrix: 5,
-            ws2812_ring: 5
+            ws2812_ring: 4
         };
 
         const PHYSICAL_MEDALS_MAP = Object.fromEntries(PHYSICAL_MEDALS_LIST.map(m => [m.id, m]));
@@ -2920,18 +2920,18 @@
                 ];
             } else if (mod.id === 'servo_sg90') {
                 bq.expectedType = 'servo_write';
-                bq.expectedVal = '180';
+                bq.expectedVal = '90';
                 bq.expectedTaskHint = state.boardType === 'wukong'
-                    ? '悟空板有專屬的藍色 S0~S7 排針來控制 180° 伺服馬達，試著把柵欄轉到底吧！'
-                    : '伺服馬達和一般燈泡不同，它是用「角度」來控制轉動的！試著把柵欄轉到底吧！';
+                    ? '悟空板有專屬的藍色 S0~S7 排針來控制 180° 伺服馬達，試著把柵欄升起來吧！'
+                    : '伺服馬達和一般燈泡不同，它是用「角度」來控制轉動的！試著把柵欄升起來吧！';
                 bq.chatHints = state.boardType === 'wukong'
                     ? [
                         '看看橘色線是插在悟空板左側藍色的 S 排針，這需要搭配悟空板專屬的伺服馬達積木喔！',
-                        '這顆伺服馬達的轉動範圍是 0° ~ 180°，如果想讓它轉到底，角度要設多少呢？'
+                        '這顆伺服馬達的轉動範圍是 0° ~ 180°，如果想讓它升起來，角度要設多少呢？'
                     ]
                     : [
                         '伺服馬達和一般燈泡不同，它是用「角度」來控制轉動位置的，找找看專門控制伺服馬達的積木吧！',
-                        '這顆馬達能從 0° 轉到 180°，如果想讓它轉到底，該選哪一個角度呢？'
+                        '這顆馬達能從 0° 轉到 180°，如果想讓它升起來，該選哪一個角度呢？'
                     ];
             } else if (mod.id === 'ultrasonic') {
                 bq.expectedType = 'ultrasonic_read';
@@ -3073,7 +3073,7 @@
             } else if (mod.id === 'combo_ultra_servo') {
                 bq.expectedType = 'servo_write';
                 bq.expectedVal = '0';
-                bq.expectedTaskHint = '當超音波發現老鼠靠近時，輪到「伺服馬達」出動把捕蝶網往下揮到底，先觀察馬達的橘色線接在哪一號引腳吧！';
+                bq.expectedTaskHint = '當超音波發現老鼠靠近時，輪到「伺服馬達」出動把捕蝶網往下揮到底（0°），先觀察馬達的橘色線接在哪一號引腳吧！';
                 bq.chatHints = [
                     '這題同時有超音波和伺服馬達，現在老鼠已經走近了，我們要下命令讓「伺服馬達」把捕蝶網揮下來！',
                     '先找出「馬達-橘」那條線接在哪一號引腳；原本網子高舉在 90°，往下揮到底蓋住老鼠要回到幾度呢？'
@@ -11548,7 +11548,7 @@
                                 <div><div class="medal-detail-label">模組屬性</div><div class="medal-detail-value">${details.property}</div></div>
                                 <div><div class="medal-detail-label">功能簡介</div><div class="medal-detail-value">${details.purpose}</div></div>
                                 <div><div class="medal-detail-label">應用場景</div><div class="medal-detail-value">${details.scene}</div></div>
-                                <div><div class="medal-detail-label">使用難易度</div><div class="medal-detail-value text-amber-300 tracking-wider">${screws}</div></div>
+                                <div><div class="medal-detail-label">使用難度</div><div class="medal-detail-value text-amber-300 tracking-wider">${screws}</div></div>
                             </div>
                         </div>
                     </button>
